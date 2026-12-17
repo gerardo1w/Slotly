@@ -137,4 +137,90 @@ class BusinessPitchTest {
         assertNotNull(response);
         assertEquals("error", response.getType());
     }
+
+    @Test
+    void testGetAll_EmptyComplexId() {
+        when(repositoryPitch.findAll()).thenReturn(Collections.singletonList(mockPitch));
+
+        List<Map<String, Object>> list = businessPitch.getAll("");
+
+        assertEquals(1, list.size());
+    }
+
+    @Test
+    void testInsert_WithCustomImageAndNullPitchesCount() {
+        mockComplex.setPitchesCount(null);
+        RequestPitchInsert request = new RequestPitchInsert();
+        request.setComplexId("c-1");
+        request.setName("Cancha 2");
+        request.setSport("Basquet");
+        request.setPricePerHour(50.0);
+        request.setImage("custom.jpg");
+        request.setActive(true);
+
+        when(repositoryComplex.findById("c-1")).thenReturn(Optional.of(mockComplex));
+
+        ResponsePitchGet response = businessPitch.insert(request);
+
+        assertEquals("success", response.getType());
+        assertEquals("custom.jpg", response.getImage());
+        assertEquals(1, mockComplex.getPitchesCount());
+    }
+
+    @Test
+    void testUpdate_WithImage() {
+        RequestPitchUpdate request = new RequestPitchUpdate();
+        request.setId("p-1");
+        request.setName("Cancha Editada");
+        request.setSport("Fútbol");
+        request.setPricePerHour(70.0);
+        request.setImage("updated.jpg");
+        request.setActive(false);
+
+        when(repositoryPitch.findById("p-1")).thenReturn(Optional.of(mockPitch));
+
+        ResponsePitchGet response = businessPitch.update(request);
+
+        assertEquals("success", response.getType());
+        assertEquals("updated.jpg", response.getImage());
+    }
+
+    @Test
+    void testDelete_Success_WithComplex() {
+        mockComplex.setPitchesCount(2);
+        when(repositoryPitch.findById("p-1")).thenReturn(Optional.of(mockPitch));
+        when(repositoryComplex.findById("c-1")).thenReturn(Optional.of(mockComplex));
+
+        ResponsePitchGet response = businessPitch.delete("p-1");
+
+        assertEquals("success", response.getType());
+        assertEquals(1, mockComplex.getPitchesCount());
+        verify(repositoryPitch, times(1)).delete(mockPitch);
+        verify(repositoryComplex, times(1)).save(mockComplex);
+    }
+
+    @Test
+    void testDelete_Success_NullPitchesCountAndMissingComplex() {
+        mockComplex.setPitchesCount(null);
+        when(repositoryPitch.findById("p-1")).thenReturn(Optional.of(mockPitch));
+        when(repositoryComplex.findById("c-1")).thenReturn(Optional.of(mockComplex));
+
+        ResponsePitchGet r1 = businessPitch.delete("p-1");
+        assertEquals("success", r1.getType());
+        assertEquals(0, mockComplex.getPitchesCount());
+
+        when(repositoryComplex.findById("c-1")).thenReturn(Optional.empty());
+        ResponsePitchGet r2 = businessPitch.delete("p-1");
+        assertEquals("success", r2.getType());
+    }
+
+    @Test
+    void testDelete_NotFound() {
+        when(repositoryPitch.findById("missing")).thenReturn(Optional.empty());
+
+        ResponsePitchGet response = businessPitch.delete("missing");
+
+        assertEquals("error", response.getType());
+        verify(repositoryPitch, never()).delete(any());
+    }
 }

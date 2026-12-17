@@ -74,7 +74,7 @@ export class LoginComponent implements OnInit {
 
   private normalizeString(str: string | undefined): string {
     if (!str) return '';
-    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return str.normalize("NFD").replaceAll(/[\u0300-\u036f]/g, "").toLowerCase();
   }
 
   toggleTab() {
@@ -119,7 +119,7 @@ export class LoginComponent implements OnInit {
         return;
       }
       
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
       if (!emailRegex.test(this.email)) {
         this.errorMessage = 'Por favor ingrese un correo electrónico válido.';
         return;

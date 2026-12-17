@@ -167,9 +167,9 @@ export class AuthService {
   // Helper to mock OIDC token encoding
   private base64urlEncode(str: string): string {
     return btoa(unescape(encodeURIComponent(str)))
-      .replace(/=/g, '')
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_');
+      .replaceAll('=', '')
+      .replaceAll('+', '-')
+      .replaceAll('/', '_');
   }
 
   // Helper to mock OIDC token decoding
@@ -180,7 +180,7 @@ export class AuthService {
         // Fallback for simple testing text token
         return JSON.parse(token);
       }
-      const payload = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = atob(parts[1].replaceAll('-', '+').replaceAll('_', '/'));
       return JSON.parse(payload);
     } catch (e) {
       // Fallback

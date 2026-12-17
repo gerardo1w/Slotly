@@ -12,6 +12,7 @@ registerLocaleData(localeEs);
 
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/auth.interceptor';
+import { confirmRequestInterceptor } from './shared/interceptors/confirm-request.interceptor';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
 // Create custom theme preset to align PrimeNG with Tailwind v4's emerald primary scale
@@ -37,7 +38,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([confirmRequestInterceptor, authInterceptor])),
     provideAnimationsAsync(),
     providePrimeNG({
       theme: {

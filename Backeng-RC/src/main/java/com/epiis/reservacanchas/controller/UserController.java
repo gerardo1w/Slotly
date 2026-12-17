@@ -61,7 +61,7 @@ public class UserController {
             bindingResult.getAllErrors().forEach(error -> response.getListMessage().add(error.getDefaultMessage()));
             return ResponseEntity.badRequest().body(response);
         }
-        ResponseUserGet response = businessUser.subscribeToPro(request.getUserId());
+        ResponseUserGet response = businessUser.subscribeToPro(request.getUserId(), request.getSubscription());
         if ("error".equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }

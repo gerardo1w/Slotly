@@ -218,8 +218,8 @@ export class BookingComponent implements OnInit {
     apiBookingGetAll(this.http, { complexId: this.selectedPitch.complexId }).subscribe(bookings => {
       this.scheduleRows = hours.map(h => {
         // The slot START hour (e.g., '16:00 - 17:00' → start=16, end=17)
-        const slotStartHour = parseInt(h.slot.split(' - ')[0].split(':')[0], 10);
-        const slotEndHour   = parseInt(h.slot.split(' - ')[1].split(':')[0], 10);
+        const slotStartHour = Number.parseInt(h.slot.split(' - ')[0].split(':')[0], 10);
+        const slotEndHour   = Number.parseInt(h.slot.split(' - ')[1].split(':')[0], 10);
 
         const cells = this.weekDates.map((wDate, idx) => {
           // ── 1. Is this slot date/time already in the past? ──────────────────

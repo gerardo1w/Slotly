@@ -8,9 +8,11 @@ export function apiUserRegister(http: HttpClient, body: RequestUserRegister): Ob
   return http.post<ResponseUserGet>(url, body);
 }
 
-export function apiUserSubscribeToPro(http: HttpClient, userId: string): Observable<any> {
+export function apiUserSubscribeToPro(http: HttpClient, userId: string, subscription?: 'free' | 'pro'): Observable<any> {
   const url = `${environment.urlBase}/usuarios/subscribe`;
-  return http.post<any>(url, { userId });
+  const body: any = { userId };
+  if (subscription) body['subscription'] = subscription;
+  return http.post<any>(url, body);
 }
 
 export function apiUserToggleBlock(http: HttpClient, userId: string): Observable<any> {
