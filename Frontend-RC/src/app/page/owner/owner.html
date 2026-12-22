@@ -727,7 +727,7 @@
 
             <!-- Payment Method Selector -->
             <div class="flex flex-col gap-1.5">
-              <label class="text-slate-600">Método de cobro</label>
+              <span class="text-slate-600">Método de cobro</span>
               <div class="grid grid-cols-3 gap-2">
                 <button 
                   (click)="manualPaymentMethod = 'Efectivo'"
@@ -1370,8 +1370,10 @@
       <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <!-- Search Input -->
         <div class="relative w-full sm:w-80">
+          <label for="owner-history-search" class="sr-only">Buscar por cliente, email, cancha o fecha</label>
           <i class="pi pi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input 
+            id="owner-history-search"
             type="text" 
             [(ngModel)]="historySearchTerm"
             placeholder="Buscar por cliente, email, cancha o fecha..."

@@ -166,8 +166,10 @@
       
       <!-- Search Input (Stripe style) -->
       <div class="relative w-80">
+        <label for="admin-search-query" class="sr-only">Buscar complejo, usuario, cancha</label>
         <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
         <input
+          id="admin-search-query"
           type="text"
           [(ngModel)]="searchQuery"
           placeholder="Buscar complejo, usuario, cancha..."
