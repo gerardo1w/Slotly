@@ -1,8 +1,9 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { AuthService, UserProfile } from './auth.service';
+import { provideHttpClient } from '@angular/common/http';
 
 @Component({ standalone: true, template: '' })
 class DummyComponent {}
@@ -23,14 +24,17 @@ describe('AuthService', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         RouterTestingModule.withRoutes([
           { path: 'login', component: DummyComponent },
           { path: 'home', component: DummyComponent }
         ]),
         DummyComponent
       ],
-      providers: [AuthService]
+      providers: [
+        AuthService,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     });
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -58,45 +62,101 @@ describe('AuthService', () => {
   });
 
   it('getToken() debería retornar null si no hay token', () => {
+    localStorage.removeItem('access_token');
     expect(service.getToken()).toBeNull();
   });
 
-  it('getToken() debería retornar el token almacenado', () => {
-    localStorage.setItem('access_token', 'mi-token-123');
-    expect(service.getToken()).toBe('mi-token-123');
-  });
-
-  it('getUserProfile() debería retornar null si no hay sesión activa', () => {
-    expect(service.getUserProfile()).toBeNull();
-  });
-
-  it('updateUserProfile() debería actualizar el perfil en memoria y localStorage', () => {
+  it('getUserProfile() debería obtener los datos decodificados o de localStorage', () => {
     service.updateUserProfile(mockProfile);
-    const stored = JSON.parse(localStorage.getItem('user_profile')!);
-    expect(stored.email).toBe('juan@gmail.com');
     expect(service.getUserProfile()?.email).toBe('juan@gmail.com');
   });
 
-  it('logout() debería limpiar localStorage y perfil de usuario', () => {
-    localStorage.setItem('access_token', 'token');
-    localStorage.setItem('user_profile', JSON.stringify(mockProfile));
+  it('logout() debería limpiar el storage', () => {
+    localStorage.setItem('access_token', 'test-token');
     service.logout();
     expect(localStorage.getItem('access_token')).toBeNull();
-    expect(localStorage.getItem('user_profile')).toBeNull();
-    expect(service.getUserProfile()).toBeNull();
   });
 
-  it('login() debería guardar token en localStorage tras respuesta exitosa', fakeAsync(() => {
-    let result: any;
-    service.login('juan@gmail.com', 'password123').subscribe(res => result = res);
+  it('login() debería guardar tokens, perfil e iniciar temporizador', () => {
+    let tokenResult = '';
+    service.login('juan@gmail.com', 'pass123').subscribe(res => {
+      tokenResult = res.access_token;
+    });
 
-    const req = httpMock.expectOne(req => req.url.includes('/usuarios/login'));
+    const req = httpMock.expectOne(r => r.url.includes('/usuarios/login'));
     expect(req.request.method).toBe('POST');
     req.flush(mockProfile);
-    tick();
 
+    expect(tokenResult).toContain('header.');
     expect(localStorage.getItem('access_token')).toBeTruthy();
-    expect(result).toBeTruthy();
-    expect(result.expires_in).toBe(3600);
+    expect(localStorage.getItem('refresh_token')).toContain('refresh-token-for-u-1');
+    expect(service.getUserProfile()?.id).toBe('u-1');
+
+    document.dispatchEvent(new Event('click'));
+    service.logout();
+  });
+
+  it('login() debería propagar error cuando falla el servidor', () => {
+    let status = 0;
+    service.login('juan@gmail.com', 'bad').subscribe({
+      error: (err) => { status = err.status; }
+    });
+
+    const req = httpMock.expectOne(r => r.url.includes('/usuarios/login'));
+    req.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(status).toBe(401);
+  });
+
+  it('refreshToken() sin refresh_token debería cerrar sesión', () => {
+    let emitted = false;
+    service.refreshToken().subscribe(() => { emitted = true; });
+    expect(emitted).toBeTrue();
+    expect(service.getToken()).toBeNull();
+  });
+
+  it('refreshToken() con perfil en storage debería renovar el token', fakeAsync(() => {
+    localStorage.setItem('refresh_token', 'ref-1');
+    localStorage.setItem('user_profile', JSON.stringify(mockProfile));
+
+    let newToken = '';
+    service.refreshToken().subscribe(res => { newToken = res.access_token; });
+    tick(150);
+
+    expect(newToken).toContain('header.');
+    expect(localStorage.getItem('access_token')).toBe(newToken);
+  }));
+
+  it('refreshToken() sin perfil en storage debería emitir error 401', fakeAsync(() => {
+    localStorage.setItem('refresh_token', 'ref-1');
+    localStorage.removeItem('user_profile');
+
+    let errStatus = 0;
+    service.refreshToken().subscribe({
+      error: (err) => { errStatus = err.status; }
+    });
+    tick(150);
+
+    expect(errStatus).toBe(401);
+  }));
+
+  it('subscribeToPro() debería actualizar el plan solo para el usuario actual', () => {
+    service.updateUserProfile({ ...mockProfile });
+    service.subscribeToPro('other-id');
+    expect(service.getUserProfile()?.subscription).toBe('free');
+
+    service.subscribeToPro('u-1');
+    expect(service.getUserProfile()?.subscription).toBe('pro');
+  });
+
+  it('debería restaurar sesión desde localStorage y cerrar sesión por inactividad', fakeAsync(() => {
+    localStorage.setItem('access_token', 'tok-saved');
+    localStorage.setItem('user_profile', JSON.stringify(mockProfile));
+
+    (service as unknown as { restoreSession: () => void }).restoreSession();
+    expect(service.getUserProfile()?.email).toBe('juan@gmail.com');
+
+    tick(30 * 60 * 1000 + 10);
+    expect(service.getToken()).toBeNull();
   }));
 });

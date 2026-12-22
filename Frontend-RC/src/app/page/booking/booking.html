@@ -213,8 +213,8 @@
           <table class="w-full text-center border-collapse min-w-[700px] table-fixed">
             <thead>
               <tr class="bg-[#052820] text-white">
-                <th class="py-3 px-2 text-xs font-bold rounded-l-2xl uppercase tracking-wider w-24">Hora</th>
-                <th *ngFor="let wDate of weekDates" class="py-3 px-2 text-xs font-bold uppercase tracking-wider">
+                <th scope="col" class="py-3 px-2 text-xs font-bold rounded-l-2xl uppercase tracking-wider w-24">Hora</th>
+                <th scope="col" *ngFor="let wDate of weekDates" class="py-3 px-2 text-xs font-bold uppercase tracking-wider">
                   {{ wDate.dayName }}
                   <span class="block text-[9px] text-emerald-150/60 font-light mt-0.5">{{ wDate.date | date:'dd/MM' }}</span>
                 </th>

@@ -140,12 +140,12 @@
         
         <!-- Name Field (Register Mode Only) -->
         <div *ngIf="!isLogin" class="flex flex-col gap-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nombre Completo</label>
+          <label for="register-name" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nombre Completo</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <i class="pi pi-user text-xs"></i>
             </span>
-            <input type="text" name="name" [(ngModel)]="name" #nameCtrl="ngModel" placeholder="Ej. Juan Pérez"
+            <input id="register-name" type="text" name="name" [(ngModel)]="name" #nameCtrl="ngModel" placeholder="Ej. Juan Pérez"
               required minlength="3" maxlength="50" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2.5 pl-9 pr-4 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)}" />
@@ -158,12 +158,12 @@
 
         <!-- Email Field -->
         <div class="flex flex-col gap-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Correo electrónico</label>
+          <label for="login-email" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Correo electrónico</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <i class="pi pi-envelope text-xs"></i>
             </span>
-            <input type="email" name="email" [(ngModel)]="email" #emailCtrl="ngModel" placeholder="tu@correo.com"
+            <input id="login-email" type="email" name="email" [(ngModel)]="email" #emailCtrl="ngModel" placeholder="tu@correo.com"
               required pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2.5 pl-9 pr-4 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)}" />
@@ -176,12 +176,12 @@
 
         <!-- Password Field -->
         <div class="flex flex-col gap-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Contraseña</label>
+          <label for="login-password" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Contraseña</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <i class="pi pi-lock text-xs"></i>
             </span>
-            <input [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password" #passCtrl="ngModel" placeholder="••••••••"
+            <input id="login-password" [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password" #passCtrl="ngModel" placeholder="••••••••"
               required minlength="8" pattern="^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$"
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2.5 pl-9 pr-9 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': passCtrl.invalid && (passCtrl.dirty || passCtrl.touched)}" />
@@ -201,12 +201,12 @@
 
         <!-- Confirm Password Field (Register Mode Only) -->
         <div *ngIf="!isLogin" class="flex flex-col gap-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Confirmar Contraseña</label>
+          <label for="login-confirm-password" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Confirmar Contraseña</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
               <i class="pi pi-lock text-xs"></i>
             </span>
-            <input [type]="showConfirmPassword ? 'text' : 'password'" name="confirmPassword" [(ngModel)]="confirmPassword" #confirmPassCtrl="ngModel" placeholder="••••••••"
+            <input id="login-confirm-password" [type]="showConfirmPassword ? 'text' : 'password'" name="confirmPassword" [(ngModel)]="confirmPassword" #confirmPassCtrl="ngModel" placeholder="••••••••"
               required minlength="8"
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2.5 pl-9 pr-9 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': (confirmPassCtrl.invalid || (confirmPassword && confirmPassword !== password)) && (confirmPassCtrl.dirty || confirmPassCtrl.touched)}" />
@@ -223,14 +223,14 @@
 
         <!-- Role Selector (Register Mode Only) -->
         <div *ngIf="!isLogin" class="flex flex-col gap-1 pt-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tipo de Usuario</label>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tipo de Usuario</span>
           <div class="flex gap-4 mt-1">
-            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-              <input type="radio" name="role" value="client" [(ngModel)]="role" class="accent-[#00a775] w-3.5 h-3.5">
+            <label for="role-client" class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input id="role-client" type="radio" name="role" value="client" [(ngModel)]="role" class="accent-[#00a775] w-3.5 h-3.5">
               <span>Buscar y Reservar</span>
             </label>
-            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-              <input type="radio" name="role" value="owner" [(ngModel)]="role" class="accent-[#00a775] w-3.5 h-3.5">
+            <label for="role-owner" class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input id="role-owner" type="radio" name="role" value="owner" [(ngModel)]="role" class="accent-[#00a775] w-3.5 h-3.5">
               <span>Dueño (Gestión)</span>
             </label>
           </div>
@@ -241,8 +241,8 @@
           <h3 class="text-xs font-bold text-[#00a775]">Datos de tu Complejo Deportivo</h3>
 
           <div class="flex flex-col gap-1">
-            <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Nombre del Complejo</label>
-            <input type="text" name="complexName" [(ngModel)]="complexName" #compNameCtrl="ngModel" placeholder="Ej. Club Deportivo San Isidro"
+            <label for="register-complex-name" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Nombre del Complejo</label>
+            <input id="register-complex-name" type="text" name="complexName" [(ngModel)]="complexName" #compNameCtrl="ngModel" placeholder="Ej. Club Deportivo San Isidro"
               required minlength="3" maxlength="100"
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2 px-3 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': compNameCtrl.invalid && (compNameCtrl.dirty || compNameCtrl.touched)}" />
@@ -254,8 +254,8 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div class="flex flex-col gap-1">
-              <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Distrito</label>
-              <select name="complexDistrict" [(ngModel)]="complexDistrict" #distCtrl="ngModel" required
+              <label for="register-complex-district" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Distrito</label>
+              <select id="register-complex-district" name="complexDistrict" [(ngModel)]="complexDistrict" #distCtrl="ngModel" required
                 class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 rounded-xl py-2 px-2 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
                 [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': distCtrl.invalid && (distCtrl.dirty || distCtrl.touched)}">
                 <option value="" disabled selected>Selecciona...</option>
@@ -267,8 +267,8 @@
             </div>
 
             <div class="flex flex-col gap-1">
-              <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Teléfono</label>
-              <input type="text" name="complexPhone" [(ngModel)]="complexPhone" #phoneCtrl="ngModel" placeholder="Ej. 987654321"
+              <label for="register-complex-phone" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Teléfono</label>
+              <input id="register-complex-phone" type="text" name="complexPhone" [(ngModel)]="complexPhone" #phoneCtrl="ngModel" placeholder="Ej. 987654321"
                 required pattern="^9[0-9]{8}$" maxlength="9"
                 class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2 px-3 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
                 [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': phoneCtrl.invalid && (phoneCtrl.dirty || phoneCtrl.touched)}" />
@@ -280,8 +280,8 @@
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Dirección</label>
-            <input type="text" name="complexAddress" [(ngModel)]="complexAddress" #addrCtrl="ngModel" placeholder="Av. Principal 123"
+            <label for="register-complex-address" class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Dirección</label>
+            <input id="register-complex-address" type="text" name="complexAddress" [(ngModel)]="complexAddress" #addrCtrl="ngModel" placeholder="Av. Principal 123"
               required
               class="w-full bg-white border border-slate-200/80 focus:border-[#00a775] text-slate-800 placeholder-slate-400/80 rounded-xl py-2 px-3 text-xs transition-all outline-none focus:ring-2 focus:ring-[#00a775]/10"
               [ngClass]="{'!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20': addrCtrl.invalid && (addrCtrl.dirty || addrCtrl.touched)}" />

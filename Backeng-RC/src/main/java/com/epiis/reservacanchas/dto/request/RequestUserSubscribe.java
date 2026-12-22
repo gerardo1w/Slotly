@@ -10,4 +10,6 @@ public class RequestUserSubscribe {
 
     @NotBlank(message = "El campo \"userId\" es requerido.")
     private String userId;
+
+    private String subscription;
 }

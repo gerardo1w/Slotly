@@ -141,6 +141,11 @@ public class BusinessUser {
 
     @Transactional
     public ResponseUserGet subscribeToPro(String userId) {
+        return subscribeToPro(userId, null);
+    }
+
+    @Transactional
+    public ResponseUserGet subscribeToPro(String userId, String requestedPlan) {
         ResponseUserGet response = new ResponseUserGet();
         Optional<EntityUser> optionalUser = repositoryUser.findById(userId);
 
@@ -151,7 +156,15 @@ public class BusinessUser {
         }
 
         EntityUser user = optionalUser.get();
-        user.setSubscription(EnumSubscriptionType.PRO);
+        if (requestedPlan != null && requestedPlan.equalsIgnoreCase("free")) {
+            user.setSubscription(EnumSubscriptionType.FREE);
+        } else if (requestedPlan != null && requestedPlan.equalsIgnoreCase("pro")) {
+            user.setSubscription(EnumSubscriptionType.PRO);
+        } else {
+            user.setSubscription(user.getSubscription() == EnumSubscriptionType.PRO
+                    ? EnumSubscriptionType.FREE
+                    : EnumSubscriptionType.PRO);
+        }
         user.setUpdatedAt(new Date());
         repositoryUser.save(user);
 
@@ -164,7 +177,7 @@ public class BusinessUser {
         response.setBlocked(user.getBlocked());
 
         response.success();
-        response.getListMessage().add("Suscripción PRO activada exitosamente.");
+        response.getListMessage().add("Suscripción actualizada a " + user.getSubscription().name() + " exitosamente.");
         return response;
     }
 

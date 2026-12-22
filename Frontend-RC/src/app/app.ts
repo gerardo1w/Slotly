@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService, UserProfile } from './auth/auth.service';
+import { ConfirmDialogService } from './shared/services/confirm-dialog.service';
 import { MenuModule } from 'primeng/menu';
 import { ButtonModule } from 'primeng/button';
 import { MenuItem } from 'primeng/api';
@@ -34,7 +35,11 @@ export class AppComponent implements OnInit {
   // PrimeNG popup menu items
   profileMenuItems: MenuItem[] = [];
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    public confirmDialog: ConfirmDialogService
+  ) {}
 
   ngOnInit() {
     this.authService.currentUser$.subscribe(user => {

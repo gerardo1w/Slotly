@@ -24,7 +24,7 @@ public class EntityPitch {
     @Column(name = "pricePerHour")
     private Double pricePerHour;
 
-    @Column(name = "image")
+    @Column(name = "image", length = 2048)
     private String image;
 
     @Column(name = "active")
