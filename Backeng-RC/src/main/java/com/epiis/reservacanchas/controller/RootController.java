@@ -13,6 +13,6 @@ public class RootController {
 
     @GetMapping("/")
     public ResponseEntity<String> health() {
-        return ResponseEntity.ok("OK");
+        return ResponseEntity.ok("OK - Slotly Backend v2");
     }
 }
