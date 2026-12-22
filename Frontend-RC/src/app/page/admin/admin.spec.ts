@@ -46,7 +46,7 @@ describe('AdminDashboardComponent', () => {
     ]);
 
     const reqBookings = httpMock.expectOne(r => r.url.includes('/api/reservas'));
-    reqBookings.flush([{ id: 'b1', status: 'active', price: 100 }]);
+    reqBookings.flush([{ id: 'b1', status: 'reserved', price: 100 }]);
 
     expect(component).toBeTruthy();
     expect(component.totalRegisteredUsers).toEqual(1);

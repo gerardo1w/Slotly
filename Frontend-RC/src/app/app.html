@@ -3,10 +3,10 @@
   <router-outlet></router-outlet>
 
   <!-- Cuadro de confirmación global para peticiones -->
-  <div
+  <dialog
+    open
     *ngIf="confirmDialog.state$ | async as modal"
-    class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
-    role="dialog"
+    class="fixed inset-0 z-[9999] m-0 h-full w-full max-h-none max-w-none border-none flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
     aria-modal="true"
   >
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
@@ -55,5 +55,5 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 </div>

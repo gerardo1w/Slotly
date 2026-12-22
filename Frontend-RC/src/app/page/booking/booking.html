@@ -47,20 +47,10 @@
     </div>
 
     <!-- User Profile Footer block -->
-    <div class="border-t border-slate-100 pt-4 space-y-3">
-      <div *ngIf="currentUser" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-[#00a775] flex items-center justify-center text-white text-xs font-bold shadow-sm uppercase">
-          {{ currentUser.name ? (currentUser.name.split(' ')[0][0] + (currentUser.name.split(' ')[1] ? currentUser.name.split(' ')[1][0] : '')) : 'CM' }}
-        </div>
-        <div>
-          <span class="block text-xs font-bold text-slate-800">{{ currentUser.name }}</span>
-          <span class="block text-[10px] text-slate-400 font-semibold">Cliente</span>
-        </div>
-      </div>
-      <button (click)="logout()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 text-[10px] font-bold transition-all border-none outline-none cursor-pointer w-full text-left bg-transparent">
-        <i class="pi pi-sign-out"></i> Cerrar sesión
-      </button>
-    </div>
+    <app-client-user-footer
+      [currentUser]="currentUser"
+      (logoutClick)="logout()"
+    ></app-client-user-footer>
   </aside>
 
   <!-- Main Content Scroll Area -->
@@ -346,7 +336,7 @@
     </div>
 
     <!-- ============================================== -->
-    <!-- HISTORY MODE (activeTab === 'history')         -->
+    <!-- SECCION HISTORIAL                              -->
     <!-- ============================================== -->
     <div *ngIf="activeTab === 'history'" class="py-6 px-8 animate-fade-in">
       
@@ -437,7 +427,7 @@
     </div>
 
     <!-- ============================================== -->
-    <!-- NOTIFICATIONS TAB (activeTab === 'notifications') -->
+    <!-- SECCION NOTIFICACIONES                         -->
     <!-- ============================================== -->
     <div *ngIf="activeTab === 'notifications'" class="py-6 px-8 animate-fade-in max-w-4xl mx-auto space-y-6">
       

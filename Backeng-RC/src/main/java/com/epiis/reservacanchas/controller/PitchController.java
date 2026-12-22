@@ -15,6 +15,7 @@ import java.util.Map;
 @RequestMapping("/api/canchas")
 public class PitchController {
 
+    private static final String ERROR_TYPE = "error";
     private final BusinessPitch businessPitch;
 
     public PitchController(BusinessPitch businessPitch) {
@@ -35,7 +36,7 @@ public class PitchController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponsePitchGet response = businessPitch.insert(request);
-        if ("error".equals(response.getType())) {
+        if (ERROR_TYPE.equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);
@@ -50,7 +51,7 @@ public class PitchController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponsePitchGet response = businessPitch.update(request);
-        if ("error".equals(response.getType())) {
+        if (ERROR_TYPE.equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);
@@ -59,7 +60,7 @@ public class PitchController {
     @DeleteMapping("/{pitchId}")
     public ResponseEntity<ResponsePitchGet> actionDelete(@PathVariable String pitchId) {
         ResponsePitchGet response = businessPitch.delete(pitchId);
-        if ("error".equals(response.getType())) {
+        if (ERROR_TYPE.equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);

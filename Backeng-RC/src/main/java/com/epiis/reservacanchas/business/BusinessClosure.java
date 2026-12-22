@@ -9,8 +9,14 @@ import com.epiis.reservacanchas.dto.response.ResponseClosureGet;
 import com.epiis.reservacanchas.staticdata.EnumTransactionType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class BusinessClosure {
@@ -58,7 +64,8 @@ public class BusinessClosure {
         }
 
         double finalBalance = totalIncomes - totalExpenses;
-        String currentDateStr = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+        String currentDateStr = LocalDate.now(ZoneId.systemDefault()).toString();
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
 
         EntityClosure closure = new EntityClosure();
         closure.setIdClosure(UUID.randomUUID().toString());
@@ -68,8 +75,8 @@ public class BusinessClosure {
         closure.setTotalExpenses(totalExpenses);
         closure.setFinalBalance(finalBalance);
         closure.setClosedBy(request.getClosedBy());
-        closure.setCreatedAt(new Date());
-        closure.setUpdatedAt(new Date());
+        closure.setCreatedAt(now);
+        closure.setUpdatedAt(now);
 
         repositoryClosure.save(closure);
 

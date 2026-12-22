@@ -7,7 +7,13 @@ import com.epiis.reservacanchas.dto.response.ResponseComplexGet;
 import com.epiis.reservacanchas.staticdata.EnumComplexStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class BusinessComplex {
@@ -64,23 +70,10 @@ public class BusinessComplex {
 
         EntityComplex complex = optionalComplex.get();
         complex.setStatus(EnumComplexStatus.APPROVED);
-        complex.setUpdatedAt(new Date());
+        complex.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         repositoryComplex.save(complex);
 
-        response.setId(complex.getIdComplex());
-        response.setName(complex.getName());
-        response.setAddress(complex.getAddress());
-        response.setDistrict(complex.getDistrict());
-        response.setOwnerId(complex.getOwnerId());
-        response.setStatus(complex.getStatus().name().toLowerCase());
-        response.setPhone(complex.getPhone());
-        response.setImage(complex.getImage());
-        response.setRating(complex.getRating());
-        response.setReviewsCount(complex.getReviewsCount());
-        response.setPitchesCount(complex.getPitchesCount());
-        response.setTimeRange(complex.getTimeRange());
-        response.setActive(complex.getActive());
-
+        populateComplexResponse(response, complex);
         response.success();
         response.getListMessage().add("Complejo aprobado exitosamente.");
         return response;
@@ -105,9 +98,16 @@ public class BusinessComplex {
         complex.setImage(request.getImage());
         complex.setTimeRange(request.getTimeRange());
         complex.setActive(request.getActive());
-        complex.setUpdatedAt(new Date());
+        complex.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         repositoryComplex.save(complex);
 
+        populateComplexResponse(response, complex);
+        response.success();
+        response.getListMessage().add("Complejo actualizado exitosamente.");
+        return response;
+    }
+
+    private void populateComplexResponse(ResponseComplexGet response, EntityComplex complex) {
         response.setId(complex.getIdComplex());
         response.setName(complex.getName());
         response.setAddress(complex.getAddress());
@@ -121,9 +121,5 @@ public class BusinessComplex {
         response.setPitchesCount(complex.getPitchesCount());
         response.setTimeRange(complex.getTimeRange());
         response.setActive(complex.getActive());
-
-        response.success();
-        response.getListMessage().add("Complejo actualizado exitosamente.");
-        return response;
     }
 }

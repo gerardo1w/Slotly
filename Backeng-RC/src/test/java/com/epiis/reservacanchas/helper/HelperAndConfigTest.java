@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -17,7 +17,7 @@ class HelperAndConfigTest {
     @Test
     void testGenericHelper() {
         assertEquals("", GenericHelper.formatDate(null));
-        String formatted = GenericHelper.formatDate(new Date());
+        String formatted = GenericHelper.formatDate(LocalDateTime.now());
         assertNotNull(formatted);
         assertEquals(10, formatted.length());
 

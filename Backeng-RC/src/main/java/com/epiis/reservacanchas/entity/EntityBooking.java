@@ -2,11 +2,10 @@ package com.epiis.reservacanchas.entity;
 
 import com.epiis.reservacanchas.staticdata.EnumBookingStatus;
 import jakarta.persistence.*;
-import java.util.Date;
 
 @Entity
 @Table(name = "tbooking")
-public class EntityBooking {
+public class EntityBooking extends BaseAuditableEntity {
 
     @Id
     @Column(name = "idBooking")
@@ -48,14 +47,6 @@ public class EntityBooking {
 
     @Column(name = "paymentMethod")
     private String paymentMethod; // 'Yape', 'Plin', 'Culqi'
-
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "createdAt")
-    private Date createdAt;
-
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "updatedAt")
-    private Date updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pitchId", insertable = false, updatable = false)
@@ -167,22 +158,6 @@ public class EntityBooking {
 
     public void setPaymentMethod(String paymentMethod) {
         this.paymentMethod = paymentMethod;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
     }
 
     public EntityPitch getParentPitch() {

@@ -15,7 +15,7 @@ describe('ComplexComponent', () => {
 
   beforeEach(async () => {
     authServiceSpy = jasmine.createSpyObj('AuthService', ['getUserProfile', 'logout']);
-    authServiceSpy.getUserProfile.and.returnValue({ id: 'u1', name: 'Cliente', email: 'client@example.com', role: 'client', subscription: 'free' });
+    authServiceSpy.getUserProfile.and.returnValue({ id: 'u1', name: 'Cliente Prueba', email: 'client@example.com', role: 'client', subscription: 'free' });
 
     await TestBed.configureTestingModule({
       imports: [ComplexComponent, RouterTestingModule],

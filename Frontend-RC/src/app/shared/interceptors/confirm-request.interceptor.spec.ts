@@ -26,11 +26,16 @@ describe('confirmRequestInterceptor', () => {
   });
 
   it('debería dejar pasar peticiones GET y login sin confirmación', () => {
-    http.get('/api/canchas').subscribe();
+    let canchasRes: unknown;
+    let loginRes: unknown;
+    http.get('/api/canchas').subscribe(res => { canchasRes = res; });
     httpMock.expectOne('/api/canchas').flush([]);
 
-    http.post('/api/usuarios/login', {}).subscribe();
+    http.post('/api/usuarios/login', {}).subscribe(res => { loginRes = res; });
     httpMock.expectOne('/api/usuarios/login').flush({});
+
+    expect(canchasRes).toEqual([]);
+    expect(loginRes).toEqual({});
   });
 
   it('debería enviar petición POST cuando el usuario confirma', () => {

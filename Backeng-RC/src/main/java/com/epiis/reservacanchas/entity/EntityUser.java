@@ -3,11 +3,10 @@ package com.epiis.reservacanchas.entity;
 import com.epiis.reservacanchas.staticdata.EnumUserRole;
 import com.epiis.reservacanchas.staticdata.EnumSubscriptionType;
 import jakarta.persistence.*;
-import java.util.Date;
 
 @Entity
 @Table(name = "tuser")
-public class EntityUser {
+public class EntityUser extends BaseAuditableEntity {
 
     @Id
     @Column(name = "idUser")
@@ -35,14 +34,6 @@ public class EntityUser {
 
     @Column(name = "blocked")
     private Boolean blocked;
-
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "createdAt")
-    private Date createdAt;
-
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "updatedAt")
-    private Date updatedAt;
 
     public String getIdUser() {
         return idUser;
@@ -106,21 +97,5 @@ public class EntityUser {
 
     public void setBlocked(Boolean blocked) {
         this.blocked = blocked;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
     }
 }

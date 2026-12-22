@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService, UserProfile } from '../../auth/auth.service';
 import { apiPitchGetAll, apiBookingInsert, apiBookingGetAll, apiBookingCancel, apiBookingDelete, apiComplexGetAll } from '../../api/api';
 import { ResponsePitchGet, ResponseComplexGet, ResponseBookingGetAll } from '../../api/models';
+import { ClientUserFooterComponent } from '../../shared/components/client-user-footer/client-user-footer';
 
 interface ScheduleCell {
   dayIndex: number;
@@ -27,7 +28,8 @@ interface ScheduleRow {
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    ClientUserFooterComponent
   ],
   templateUrl: './booking.html',
 })
@@ -62,10 +64,10 @@ export class BookingComponent implements OnInit {
   }
 
   constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private authService: AuthService
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly http: HttpClient,
+    private readonly authService: AuthService
   ) {}
 
   ngOnInit() {
@@ -216,66 +218,71 @@ export class BookingComponent implements OnInit {
     const currentHour = now.getHours();
 
     apiBookingGetAll(this.http, { complexId: this.selectedPitch.complexId }).subscribe(bookings => {
-      this.scheduleRows = hours.map(h => {
-        // The slot START hour (e.g., '16:00 - 17:00' → start=16, end=17)
-        const slotStartHour = Number.parseInt(h.slot.split(' - ')[0].split(':')[0], 10);
-        const slotEndHour   = Number.parseInt(h.slot.split(' - ')[1].split(':')[0], 10);
-
-        const cells = this.weekDates.map((wDate, idx) => {
-          // ── 1. Is this slot date/time already in the past? ──────────────────
-          const isPastDate = wDate.date < todayStr;
-          const isTodayPastHour = (wDate.date === todayStr && currentHour >= slotEndHour);
-
-          // ── 2. Find the most relevant booking for this pitch+date+slot ───────
-          //    We ignore 'reserved' bookings entirely for the calendar display
-          //    (they remain Libre so other users can also request the same slot).
-          //    Only an ACCEPTED ('active') booking blocks the calendar visually.
-          const activeBooking = bookings.find(booking =>
-            booking.pitchId === this.selectedPitch?.id &&
-            booking.date === wDate.date &&
-            booking.timeSlot === h.slot &&
-            booking.status === 'active'
-          );
-
-          const myPendingBooking = bookings.find(booking =>
-            booking.pitchId === this.selectedPitch?.id &&
-            booking.date === wDate.date &&
-            booking.timeSlot === h.slot &&
-            booking.status === 'reserved' &&
-            booking.clientEmail === this.currentUser?.email
-          );
-
-          // ── 3. Determine visual cell status ─────────────────────────────────
-          let cellStatus: 'Libre' | 'Ocupado' | 'Reservado' | 'Pasado' = 'Libre';
-
-          if (isPastDate || isTodayPastHour) {
-            // Date/time already passed → gray regardless of booking
-            cellStatus = 'Pasado';
-          } else if (activeBooking) {
-            // Confirmed booking by owner → Ocupado (Red)
-            cellStatus = 'Ocupado';
-          } else if (myPendingBooking) {
-            // Pending request by current client → Reservado (Amber/Yellow)
-            cellStatus = 'Reservado';
-          }
-
-          return {
-            dayIndex: idx,
-            dayName: wDate.dayName,
-            date: wDate.date,
-            timeSlot: h.slot,
-            status: cellStatus,
-            bookingId: activeBooking?.id || myPendingBooking?.id
-          };
-        });
-
-        return {
-          hourLabel: h.label,
-          timeSlot: h.slot,
-          cells: cells
-        };
-      });
+      this.scheduleRows = hours.map(h => this.buildScheduleRow(h, bookings, todayStr, currentHour));
     });
+  }
+
+  private buildScheduleRow(
+    h: { label: string; slot: string },
+    bookings: ResponseBookingGetAll[],
+    todayStr: string,
+    currentHour: number
+  ): ScheduleRow {
+    const slotEndHour = Number.parseInt(h.slot.split(' - ')[1].split(':')[0], 10);
+    const cells = this.weekDates.map((wDate, idx) =>
+      this.buildScheduleCell(wDate, idx, h.slot, slotEndHour, bookings, todayStr, currentHour)
+    );
+    return {
+      hourLabel: h.label,
+      timeSlot: h.slot,
+      cells
+    };
+  }
+
+  private buildScheduleCell(
+    wDate: { dayName: string; date: string },
+    idx: number,
+    slot: string,
+    slotEndHour: number,
+    bookings: ResponseBookingGetAll[],
+    todayStr: string,
+    currentHour: number
+  ): ScheduleCell {
+    const isPastDate = wDate.date < todayStr;
+    const isTodayPastHour = wDate.date === todayStr && currentHour >= slotEndHour;
+
+    const activeBooking = bookings.find(booking =>
+      booking.pitchId === this.selectedPitch?.id &&
+      booking.date === wDate.date &&
+      booking.timeSlot === slot &&
+      booking.status === 'active'
+    );
+
+    const myPendingBooking = bookings.find(booking =>
+      booking.pitchId === this.selectedPitch?.id &&
+      booking.date === wDate.date &&
+      booking.timeSlot === slot &&
+      booking.status === 'reserved' &&
+      booking.clientEmail === this.currentUser?.email
+    );
+
+    let cellStatus: 'Libre' | 'Ocupado' | 'Reservado' | 'Pasado' = 'Libre';
+    if (isPastDate || isTodayPastHour) {
+      cellStatus = 'Pasado';
+    } else if (activeBooking) {
+      cellStatus = 'Ocupado';
+    } else if (myPendingBooking) {
+      cellStatus = 'Reservado';
+    }
+
+    return {
+      dayIndex: idx,
+      dayName: wDate.dayName,
+      date: wDate.date,
+      timeSlot: slot,
+      status: cellStatus,
+      bookingId: activeBooking?.id || myPendingBooking?.id
+    };
   }
 
 

@@ -2,12 +2,15 @@ package com.epiis.reservacanchas.entity;
 
 import com.epiis.reservacanchas.staticdata.EnumComplexStatus;
 import jakarta.persistence.*;
-import java.util.Date;
+import lombok.Getter;
+import lombok.Setter;
 import java.util.List;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "tcomplex")
-public class EntityComplex {
+public class EntityComplex extends BaseAuditableEntity {
 
     @Id
     @Column(name = "idComplex")
@@ -50,142 +53,10 @@ public class EntityComplex {
     @Column(name = "active")
     private Boolean active;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "createdAt")
-    private Date createdAt;
-
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "updatedAt")
-    private Date updatedAt;
-
     @OneToMany(mappedBy = "parentComplex", cascade = CascadeType.ALL)
     private List<EntityPitch> childPitch;
 
-    public String getIdComplex() {
-        return idComplex;
-    }
-
-    public void setIdComplex(String idComplex) {
-        this.idComplex = idComplex;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getDistrict() {
-        return district;
-    }
-
-    public void setDistrict(String district) {
-        this.district = district;
-    }
-
-    public String getOwnerId() {
-        return ownerId;
-    }
-
-    public void setOwnerId(String ownerId) {
-        this.ownerId = ownerId;
-    }
-
-    public EnumComplexStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(EnumComplexStatus status) {
-        this.status = status;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
-    }
-
-    public Double getRating() {
-        return rating;
-    }
-
-    public void setRating(Double rating) {
-        this.rating = rating;
-    }
-
-    public Integer getReviewsCount() {
-        return reviewsCount;
-    }
-
-    public void setReviewsCount(Integer reviewsCount) {
-        this.reviewsCount = reviewsCount;
-    }
-
-    public Integer getPitchesCount() {
-        return pitchesCount;
-    }
-
-    public void setPitchesCount(Integer pitchesCount) {
-        this.pitchesCount = pitchesCount;
-    }
-
-    public String getTimeRange() {
-        return timeRange;
-    }
-
-    public void setTimeRange(String timeRange) {
-        this.timeRange = timeRange;
-    }
-
     public Boolean getActive() {
         return active == null || active;
-    }
-
-    public void setActive(Boolean active) {
-        this.active = active;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public List<EntityPitch> getChildPitch() {
-        return childPitch;
-    }
-
-    public void setChildPitch(List<EntityPitch> childPitch) {
-        this.childPitch = childPitch;
     }
 }

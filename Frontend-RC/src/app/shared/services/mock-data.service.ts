@@ -77,13 +77,13 @@ export interface CashClosure {
 })
 export class MockDataService {
   // State management using BehaviorSubjects
-  private users$ = new BehaviorSubject<User[]>([]);
-  private complexes$ = new BehaviorSubject<Complex[]>([]);
-  private pitches$ = new BehaviorSubject<Pitch[]>([]);
-  private bookings$ = new BehaviorSubject<Booking[]>([]);
-  private transactions$ = new BehaviorSubject<Transaction[]>([]);
-  private closures$ = new BehaviorSubject<CashClosure[]>([]);
-  private currentUser$ = new BehaviorSubject<User | null>(null);
+  private readonly users$ = new BehaviorSubject<User[]>([]);
+  private readonly complexes$ = new BehaviorSubject<Complex[]>([]);
+  private readonly pitches$ = new BehaviorSubject<Pitch[]>([]);
+  private readonly bookings$ = new BehaviorSubject<Booking[]>([]);
+  private readonly transactions$ = new BehaviorSubject<Transaction[]>([]);
+  private readonly closures$ = new BehaviorSubject<CashClosure[]>([]);
+  private readonly currentUser$ = new BehaviorSubject<User | null>(null);
 
   constructor() {
     this.loadInitialData();
@@ -254,7 +254,7 @@ export class MockDataService {
 
   public register(name: string, email: string, role: 'client' | 'owner', complexData?: { name: string; address: string; district: string; phone: string }): Observable<User> {
     return new Observable<User>(observer => {
-      const existing = this.users$.value.find(u => u.email.toLowerCase() === email.toLowerCase());
+      const existing = this.users$.value.some(u => u.email.toLowerCase() === email.toLowerCase());
       if (existing) {
         observer.error('El correo electrónico ya se encuentra registrado.');
         observer.complete();
@@ -458,7 +458,7 @@ export class MockDataService {
 
     // Update session user
     const cur = this.currentUser$.value;
-    if (cur && cur.id === userId) {
+    if (cur?.id === userId) {
       this.currentUser$.next({ ...cur, subscription: 'pro' });
     }
   }

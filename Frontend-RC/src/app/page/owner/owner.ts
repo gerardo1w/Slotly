@@ -18,11 +18,12 @@ import {
   apiTransactionGetAll,
   apiTransactionInsert,
   apiClosureGetAll,
-  apiClosureInsert,
-  apiUserSubscribeToPro
+  apiClosureInsert
 } from '../../api/api';
 import { ResponseComplexGet, ResponsePitchGet, ResponseBookingGetAll, ResponseTransactionGet, ResponseClosureGet } from '../../api/models';
-import { Observable } from 'rxjs';
+
+type ScheduleCellStatus = 'Libre' | 'Ocupado' | 'Reservado';
+type OwnerSection = 'dashboard' | 'scheduler' | 'mis-canchas' | 'inventory' | 'expenses' | 'incomes' | 'closure' | 'mi-local' | 'requests' | 'historial-reservas';
 
 interface Product {
   id: string;
@@ -40,9 +41,9 @@ interface ScheduleCell {
   dayName: string;
   date: string;
   timeSlot: string;
-  status: 'Libre' | 'Ocupado' | 'Reservado';
+  status: ScheduleCellStatus;
   bookingId?: string;
-  originalStatus: 'Libre' | 'Ocupado' | 'Reservado';
+  originalStatus: ScheduleCellStatus;
 }
 
 interface ScheduleRow {
@@ -64,7 +65,7 @@ interface ScheduleRow {
 export class OwnerDashboardComponent implements OnInit {
   currentUser: UserProfile | null = null;
   myComplex: ResponseComplexGet | null = null;
-  activeSection: 'dashboard' | 'scheduler' | 'mis-canchas' | 'inventory' | 'expenses' | 'incomes' | 'closure' | 'mi-local' | 'requests' | 'historial-reservas' = 'mis-canchas';
+  activeSection: OwnerSection = 'mis-canchas';
 
   // Booking History Filters
   historySearchTerm = '';
@@ -178,14 +179,14 @@ export class OwnerDashboardComponent implements OnInit {
   errorMessage = '';
 
   constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-    private router: Router
+    private readonly http: HttpClient,
+    private readonly authService: AuthService,
+    private readonly router: Router
   ) { }
 
   ngOnInit() {
     this.currentUser = this.authService.getUserProfile();
-    if (!this.currentUser || this.currentUser.role !== 'owner') {
+    if (this.currentUser?.role !== 'owner') {
       this.router.navigate(['/login']);
       return;
     }
@@ -373,87 +374,40 @@ export class OwnerDashboardComponent implements OnInit {
     let expensesTodayCount = 0;
 
     const parsedExpenses: any[] = [];
-    let expServicios = 0;
-    let expMantenimiento = 0;
-    let expPersonal = 0;
-    let expEquipamiento = 0;
+    const expByCat: Record<string, number> = {
+      Servicios: 0,
+      Mantenimiento: 0,
+      Personal: 0,
+      Equipamiento: 0
+    };
     let expTotal = 0;
 
     const parsedIncomes: any[] = [];
 
-    this.myTransactions.forEach(t => {
+    for (const t of this.myTransactions) {
       if (t.type === 'expense') {
-        const parts = (t.description || '').split(': ');
-        const category = parts.length > 1 ? parts[0] : 'Servicios';
-        const desc = parts.length > 1 ? parts[1] : t.description;
-
-        parsedExpenses.push({
-          id: t.id,
-          date: t.date,
-          category,
-          description: desc,
-          amount: t.amount
-        });
-
+        const parsed = this.parseExpenseTransaction(t);
+        parsedExpenses.push(parsed);
         expTotal += t.amount;
-        if (category === 'Servicios') expServicios += t.amount;
-        else if (category === 'Mantenimiento') expMantenimiento += t.amount;
-        else if (category === 'Personal') expPersonal += t.amount;
-        else if (category === 'Equipamiento') expEquipamiento += t.amount;
-
+        if (parsed.category in expByCat) {
+          expByCat[parsed.category] += t.amount;
+        }
         if (t.date === todayStr) {
           expensesToday += t.amount;
           expensesTodayCount++;
         }
       } else {
-        let desc = t.description || '';
-        let sub = 'Cancha';
-        let canchaName = '—';
-
-        if (desc?.startsWith('Tipo:')) {
-          // Manually registered income: "Tipo: Bebidas | Cancha: — | Agua y Gatorade"
-          const parts = desc.split(' | ');
-          if (parts.length >= 3) {
-            sub = parts[0].replaceAll('Tipo: ', '').trim();
-            canchaName = parts[1].replaceAll('Cancha: ', '').trim();
-            desc = parts[2].trim();
-          }
-        } else {
-          // Booking-created income
-          if (desc.includes('Reserva')) {
-            desc = desc.replaceAll('Reserva ', '');
-          }
-          if (desc.includes('Cancha 1')) canchaName = 'Cancha 1';
-          else if (desc.includes('Cancha 2')) canchaName = 'Cancha 2';
-          else if (desc.includes('Cancha 3')) canchaName = 'Cancha 3';
-          else if (desc.includes('Cancha 4')) canchaName = 'Cancha 4';
-          else if (desc.includes('Cancha 5')) canchaName = 'Cancha 5';
-        }
-
-        parsedIncomes.push({
-          id: t.id,
-          description: desc,
-          date: t.date,
-          sub: sub,
-          canchaName: canchaName,
-          amount: t.amount
-        });
-
+        parsedIncomes.push(this.parseIncomeTransaction(t));
         if (t.date === todayStr) {
           incomesToday += t.amount;
         }
       }
-    });
+    }
 
     this.expensesList = parsedExpenses;
     this.incomesList = parsedIncomes;
     this.latestIncomes = parsedIncomes.slice(0, 5);
-
-    let totalIncomesSum = 0;
-    parsedIncomes.forEach(inc => {
-      totalIncomesSum += inc.amount;
-    });
-    this.totalIncomesCalculated = totalIncomesSum;
+    this.totalIncomesCalculated = parsedIncomes.reduce((acc, inc) => acc + inc.amount, 0);
 
     this.todayIncomes = incomesToday;
     this.todayExpenses = expensesToday;
@@ -461,50 +415,89 @@ export class OwnerDashboardComponent implements OnInit {
     this.totalRevenue = incomesToday;
     this.currentBalance = incomesToday - expensesToday;
 
-    this.expenseServiciosTotal = expServicios;
-    this.expenseMantenimientoTotal = expMantenimiento;
-    this.expensePersonalTotal = expPersonal;
-    this.expenseEquipamientoTotal = expEquipamiento;
+    this.expenseServiciosTotal = expByCat['Servicios'];
+    this.expenseMantenimientoTotal = expByCat['Mantenimiento'];
+    this.expensePersonalTotal = expByCat['Personal'];
+    this.expenseEquipamientoTotal = expByCat['Equipamiento'];
     this.totalExpensesCalculated = expTotal;
 
-    // Weekly Incomes (7 days)
-    let weeklyInc = 0;
+    this.weeklyIncomes = this.calculateWeeklyIncomeTotal();
+    this.updateSlotCounters();
+    this.calculateWeeklyChartData();
+    this.calculateClosureDetails();
+  }
+
+  private parseExpenseTransaction(t: ResponseTransactionGet) {
+    const parts = (t.description || '').split(': ');
+    const hasCategory = parts.length > 1;
+    return {
+      id: t.id,
+      date: t.date,
+      category: hasCategory ? parts[0] : 'Servicios',
+      description: hasCategory ? parts[1] : t.description,
+      amount: t.amount
+    };
+  }
+
+  private parseIncomeTransaction(t: ResponseTransactionGet) {
+    let desc = t.description || '';
+    let sub = 'Cancha';
+    let canchaName = '—';
+
+    if (desc.startsWith('Tipo:')) {
+      const parts = desc.split(' | ');
+      if (parts.length >= 3) {
+        sub = parts[0].replaceAll('Tipo: ', '').trim();
+        canchaName = parts[1].replaceAll('Cancha: ', '').trim();
+        desc = parts[2].trim();
+      }
+    } else {
+      desc = desc.replaceAll('Reserva ', '');
+      const matchedPitch = ['Cancha 1', 'Cancha 2', 'Cancha 3', 'Cancha 4', 'Cancha 5'].find(label => desc.includes(label));
+      if (matchedPitch) {
+        canchaName = matchedPitch;
+      }
+    }
+
+    return {
+      id: t.id,
+      description: desc,
+      date: t.date,
+      sub,
+      canchaName,
+      amount: t.amount
+    };
+  }
+
+  private calculateWeeklyIncomeTotal(): number {
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-    this.myTransactions.forEach(t => {
-      if (t.type === 'income') {
-        const tDate = new Date(t.date);
-        if (tDate >= oneWeekAgo) {
-          weeklyInc += t.amount;
-        }
-      }
-    });
-    this.weeklyIncomes = weeklyInc;
+    return this.myTransactions
+      .filter(t => t.type === 'income' && new Date(t.date) >= oneWeekAgo)
+      .reduce((sum, t) => sum + t.amount, 0);
+  }
 
-    // Calculate slots metrics
-    let free = 0;
-    let occupied = 0;
-    let reserved = 0;
-    this.scheduleRows.forEach(row => {
-      row.cells.forEach(cell => {
-        if (cell.status === 'Libre') free++;
-        else if (cell.status === 'Ocupado') occupied++;
-        else if (cell.status === 'Reservado') reserved++;
-      });
-    });
-
-    if (this.scheduleRows.length > 0) {
-      this.freeHoursCount = free;
-      this.occupiedHoursCount = occupied;
-      this.reservedHoursCount = reserved;
-    } else {
+  private updateSlotCounters() {
+    if (this.scheduleRows.length === 0) {
       this.freeHoursCount = 56;
       this.occupiedHoursCount = 37;
       this.reservedHoursCount = 12;
+      return;
     }
 
-    this.calculateWeeklyChartData();
-    this.calculateClosureDetails();
+    let free = 0;
+    let occupied = 0;
+    let reserved = 0;
+    for (const row of this.scheduleRows) {
+      for (const cell of row.cells) {
+        if (cell.status === 'Libre') free++;
+        else if (cell.status === 'Ocupado') occupied++;
+        else if (cell.status === 'Reservado') reserved++;
+      }
+    }
+    this.freeHoursCount = free;
+    this.occupiedHoursCount = occupied;
+    this.reservedHoursCount = reserved;
   }
 
   calculateWeeklyChartData() {
@@ -921,9 +914,12 @@ export class OwnerDashboardComponent implements OnInit {
       return;
     }
 
-    const status = this.prodQuantity <= this.prodMinStock
-      ? (this.prodQuantity === 0 ? 'Agotado' : 'Bajo Stock')
-      : 'OK';
+    let status: Product['status'] = 'OK';
+    if (this.prodQuantity === 0) {
+      status = 'Agotado';
+    } else if (this.prodQuantity <= this.prodMinStock) {
+      status = 'Bajo Stock';
+    }
 
     const newProd: Product = {
       id: 'prod-' + Date.now(),
@@ -1238,10 +1234,10 @@ export class OwnerDashboardComponent implements OnInit {
     if (this.historySearchTerm.trim()) {
       const term = this.historySearchTerm.toLowerCase();
       list = list.filter(b =>
-        (b.clientName && b.clientName.toLowerCase().includes(term)) ||
-        (b.clientEmail && b.clientEmail.toLowerCase().includes(term)) ||
-        (b.pitchName && b.pitchName.toLowerCase().includes(term)) ||
-        (b.date && b.date.includes(term))
+        b.clientName?.toLowerCase().includes(term) ||
+        b.clientEmail?.toLowerCase().includes(term) ||
+        b.pitchName?.toLowerCase().includes(term) ||
+        b.date?.includes(term)
       );
     }
     return list;

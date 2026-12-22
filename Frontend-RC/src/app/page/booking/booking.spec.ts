@@ -99,9 +99,9 @@ describe('BookingComponent', () => {
       clientEmail: 'client@example.com',
       paymentMethod: 'Yape'
     };
+    component.currentUser = authServiceSpy.getUserProfile();
     component.myBookings = [mockBooking];
 
-    spyOn(window, 'confirm').and.returnValue(true);
     component.cancelBooking('b1');
     const reqCancel = httpMock.expectOne(r => r.url.includes('/reservas/cancel'));
     expect(reqCancel.request.method).toBe('PUT');

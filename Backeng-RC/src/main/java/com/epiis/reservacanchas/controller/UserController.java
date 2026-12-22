@@ -17,6 +17,7 @@ import java.util.Map;
 @RequestMapping("/api/usuarios")
 public class UserController {
 
+    private static final String ERROR_TYPE = "error";
     private final BusinessUser businessUser;
 
     public UserController(BusinessUser businessUser) {
@@ -32,7 +33,7 @@ public class UserController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponseUserGet resp = businessUser.register(request);
-        if (resp.getType() != null && resp.getType().equals("error")) {
+        if (ERROR_TYPE.equals(resp.getType())) {
             return ResponseEntity.badRequest().body(resp);
         }
         return ResponseEntity.ok(resp);
@@ -47,7 +48,7 @@ public class UserController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponseUserGet resp = businessUser.login(request);
-        if (resp.getType() != null && resp.getType().equals("error")) {
+        if (ERROR_TYPE.equals(resp.getType())) {
             return ResponseEntity.badRequest().body(resp);
         }
         return ResponseEntity.ok(resp);
@@ -62,7 +63,7 @@ public class UserController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponseUserGet response = businessUser.subscribeToPro(request.getUserId(), request.getSubscription());
-        if ("error".equals(response.getType())) {
+        if (ERROR_TYPE.equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);
@@ -77,7 +78,7 @@ public class UserController {
             return ResponseEntity.badRequest().body(response);
         }
         ResponseUserGet response = businessUser.toggleBlock(request.getUserId());
-        if ("error".equals(response.getType())) {
+        if (ERROR_TYPE.equals(response.getType())) {
             return ResponseEntity.badRequest().body(response);
         }
         return ResponseEntity.ok(response);

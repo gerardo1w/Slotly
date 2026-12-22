@@ -159,6 +159,7 @@ describe('OwnerDashboardComponent', () => {
     spyOn(window, 'confirm').and.returnValue(false);
     component.deletePitch('p1');
     httpMock.expectNone(r => r.url.includes('/api/canchas') && r.method === 'DELETE');
+    expect(component.myPitches.some(p => p.id === 'p1')).toBeTrue();
   });
 
   it('should delete a pitch successfully', () => {
@@ -211,7 +212,7 @@ describe('OwnerDashboardComponent', () => {
     spyOn(window, 'confirm').and.returnValue(false);
     const before = component.inventoryProducts.length;
     component.deleteProduct('p-1');
-    expect(component.inventoryProducts.length).toBe(before);
+    expect(component.inventoryProducts).toHaveSize(before);
   });
 
   it('should delete a product when confirmed', () => {
@@ -245,7 +246,7 @@ describe('OwnerDashboardComponent', () => {
     component.myTransactions = [{ id: 't1', complexId: 'c1', type: 'expense', description: 'Servicios: Luz', amount: 100, date: '2026-08-04' } as any];
     spyOn(window, 'confirm').and.returnValue(false);
     component.deleteExpense('t1');
-    expect(component.myTransactions.length).toBe(1);
+    expect(component.myTransactions).toHaveSize(1);
   });
 
   it('should delete an expense when confirmed', () => {
@@ -253,7 +254,7 @@ describe('OwnerDashboardComponent', () => {
     component.myTransactions = [{ id: 't1', complexId: 'c1', type: 'expense', description: 'Servicios: Luz', amount: 100, date: '2026-08-04' } as any];
     spyOn(window, 'confirm').and.returnValue(true);
     component.deleteExpense('t1');
-    expect(component.myTransactions.length).toBe(0);
+    expect(component.myTransactions).toHaveSize(0);
     expect(component.infoMessage).toContain('eliminado');
   });
 
@@ -280,7 +281,7 @@ describe('OwnerDashboardComponent', () => {
     component.myTransactions = [{ id: 't2', complexId: 'c1', type: 'income', description: 'Tipo: Bebidas | Cancha: — | Agua', amount: 15, date: '2026-08-04' } as any];
     spyOn(window, 'confirm').and.returnValue(true);
     component.deleteIncome('t2');
-    expect(component.myTransactions.length).toBe(0);
+    expect(component.myTransactions).toHaveSize(0);
   });
 
   // --- Cierres ---
@@ -297,7 +298,7 @@ describe('OwnerDashboardComponent', () => {
     component.saveClosure();
     const req = httpMock.expectOne(r => r.url.includes('/api/cierres') && r.method === 'POST');
     req.flush({});
-    expect(component.myClosures.length).toBe(1);
+    expect(component.myClosures).toHaveSize(1);
     expect(component.infoMessage).toContain('Caja cerrada');
   });
 
@@ -379,7 +380,7 @@ describe('OwnerDashboardComponent', () => {
       { id: 'b1', status: 'reserved', price: 50, pitchId: 'p1', date: '2026-08-04', timeSlot: '08:00 - 09:00' } as any,
       { id: 'b2', status: 'active', price: 80, pitchId: 'p1', date: '2026-08-04', timeSlot: '09:00 - 10:00' } as any
     ]);
-    expect(component.pendingRequests.length).toBe(1);
+    expect(component.pendingRequests).toHaveSize(1);
     expect(component.pendingRequestsTotalAmount).toBe(50);
   });
 
@@ -421,6 +422,7 @@ describe('OwnerDashboardComponent', () => {
     spyOn(window, 'confirm').and.returnValue(false);
     component.rejectBookingRequest('b1');
     httpMock.expectNone(r => r.url.includes('/reservas/cancel'));
+    expect(window.confirm).toHaveBeenCalled();
   });
 
   it('should reject a booking request when confirmed', () => {
@@ -446,7 +448,7 @@ describe('OwnerDashboardComponent', () => {
     ]);
 
     component.historyStatusFilter = 'active';
-    expect(component.getFilteredHistoryBookings().length).toBe(1);
+    expect(component.getFilteredHistoryBookings()).toHaveSize(1);
 
     component.historyStatusFilter = 'all';
     component.historySearchTerm = 'beto';
@@ -458,7 +460,7 @@ describe('OwnerDashboardComponent', () => {
     spyOn(window, 'confirm').and.returnValue(false);
     const before = component.myBookings.length;
     component.deleteBookingHistoryItem('b1');
-    expect(component.myBookings.length).toBe(before);
+    expect(component.myBookings).toHaveSize(before);
   });
 
   it('should delete a booking history item when confirmed', () => {
@@ -485,7 +487,7 @@ describe('OwnerDashboardComponent', () => {
     spyOn(window, 'confirm').and.returnValue(true);
     component.clearAllBookingHistory();
     httpMock.match(r => r.url.includes('/reservas') && r.method === 'DELETE').forEach(r => r.flush({}));
-    expect(component.myBookings.length).toBe(0);
+    expect(component.myBookings).toHaveSize(0);
     expect(component.infoMessage).toContain('vaciado');
   });
 });

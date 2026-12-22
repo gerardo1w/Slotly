@@ -13,7 +13,15 @@ import com.epiis.reservacanchas.staticdata.EnumComplexStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class BusinessUser {
@@ -32,68 +40,35 @@ public class BusinessUser {
         ResponseUserGet response = new ResponseUserGet();
         try {
             Optional<EntityUser> existingUser = repositoryUser.findByEmail(request.getEmail());
-            EntityUser user;
             if (existingUser.isPresent()) {
                 response.error();
                 response.getListMessage().add("El correo electrónico ya se encuentra registrado.");
                 return response;
             }
 
-            user = new EntityUser();
+            LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
+            EntityUser user = new EntityUser();
             user.setIdUser(UUID.randomUUID().toString());
             user.setEmail(request.getEmail());
             user.setName(request.getName());
             user.setRole(EnumUserRole.valueOf(request.getRole().toUpperCase()));
             user.setSubscription(EnumSubscriptionType.FREE);
             user.setBlocked(false);
-            user.setCreatedAt(new Date());
-            user.setUpdatedAt(new Date());
+            user.setCreatedAt(now);
+            user.setUpdatedAt(now);
             user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-            if (user.getRole() == EnumUserRole.OWNER && request.getComplexData() != null) {
-                EntityComplex complex = new EntityComplex();
-                complex.setIdComplex(UUID.randomUUID().toString());
-                complex.setName(request.getComplexData().getName());
-                complex.setAddress(request.getComplexData().getAddress());
-                complex.setDistrict(request.getComplexData().getDistrict());
-                complex.setPhone(request.getComplexData().getPhone());
-                complex.setOwnerId(user.getIdUser());
-                complex.setStatus(EnumComplexStatus.APPROVED);
-                complex.setActive(true);
-                complex.setRating(4.5);
-                complex.setReviewsCount(0);
-                complex.setPitchesCount(0);
-                complex.setTimeRange("08:00 am - 10:00 pm");
-                complex.setCreatedAt(new Date());
-                complex.setUpdatedAt(new Date());
-
-                try {
-                    repositoryComplex.save(complex);
-                    user.setComplexId(complex.getIdComplex());
-                } catch (Exception ex) {
-                    response.error();
-                    response.getListMessage().add("Error al crear el complejo asociado: " + ex.getMessage());
-                    return response;
-                }
-            }
-
-            EntityUser savedUser;
-            try {
-                savedUser = repositoryUser.save(user);
-            } catch (Exception ex) {
-                response.error();
-                response.getListMessage().add("Error al guardar usuario en la base de datos: " + ex.getMessage());
+            if (user.getRole() == EnumUserRole.OWNER && request.getComplexData() != null
+                    && !createOwnerComplex(user, request.getComplexData(), now, response)) {
                 return response;
             }
 
-            response.setId(savedUser.getIdUser());
-            response.setEmail(savedUser.getEmail());
-            response.setName(savedUser.getName());
-            response.setRole(savedUser.getRole().name().toLowerCase());
-            response.setSubscription(savedUser.getSubscription().name().toLowerCase());
-            response.setComplexId(savedUser.getComplexId());
-            response.setBlocked(savedUser.getBlocked());
+            EntityUser savedUser = saveUserEntity(user, response);
+            if (savedUser == null) {
+                return response;
+            }
 
+            populateUserResponse(response, savedUser);
             response.success();
             response.getListMessage().add("Usuario registrado exitosamente.");
             return response;
@@ -101,6 +76,49 @@ public class BusinessUser {
             response.error();
             response.getListMessage().add("Error inesperado al procesar el registro: " + e.getMessage());
             return response;
+        }
+    }
+
+    private boolean createOwnerComplex(
+            EntityUser user,
+            RequestUserRegister.ComplexData complexData,
+            LocalDateTime now,
+            ResponseUserGet response
+    ) {
+        EntityComplex complex = new EntityComplex();
+        complex.setIdComplex(UUID.randomUUID().toString());
+        complex.setName(complexData.getName());
+        complex.setAddress(complexData.getAddress());
+        complex.setDistrict(complexData.getDistrict());
+        complex.setPhone(complexData.getPhone());
+        complex.setOwnerId(user.getIdUser());
+        complex.setStatus(EnumComplexStatus.APPROVED);
+        complex.setActive(true);
+        complex.setRating(4.5);
+        complex.setReviewsCount(0);
+        complex.setPitchesCount(0);
+        complex.setTimeRange("08:00 am - 10:00 pm");
+        complex.setCreatedAt(now);
+        complex.setUpdatedAt(now);
+
+        try {
+            repositoryComplex.save(complex);
+            user.setComplexId(complex.getIdComplex());
+            return true;
+        } catch (Exception ex) {
+            response.error();
+            response.getListMessage().add("Error al crear el complejo asociado: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    private EntityUser saveUserEntity(EntityUser user, ResponseUserGet response) {
+        try {
+            return repositoryUser.save(user);
+        } catch (Exception ex) {
+            response.error();
+            response.getListMessage().add("Error al guardar usuario en la base de datos: " + ex.getMessage());
+            return null;
         }
     }
 
@@ -128,24 +146,22 @@ public class BusinessUser {
             return response;
         }
 
-        response.setId(user.getIdUser());
-        response.setEmail(user.getEmail());
-        response.setName(user.getName());
-        response.setRole(user.getRole().name().toLowerCase());
-        response.setSubscription(user.getSubscription().name().toLowerCase());
-        response.setComplexId(user.getComplexId());
-        response.setBlocked(user.getBlocked());
+        populateUserResponse(response, user);
         response.success();
         return response;
     }
 
     @Transactional
     public ResponseUserGet subscribeToPro(String userId) {
-        return subscribeToPro(userId, null);
+        return applySubscription(userId, null);
     }
 
     @Transactional
     public ResponseUserGet subscribeToPro(String userId, String requestedPlan) {
+        return applySubscription(userId, requestedPlan);
+    }
+
+    private ResponseUserGet applySubscription(String userId, String requestedPlan) {
         ResponseUserGet response = new ResponseUserGet();
         Optional<EntityUser> optionalUser = repositoryUser.findById(userId);
 
@@ -165,17 +181,10 @@ public class BusinessUser {
                     ? EnumSubscriptionType.FREE
                     : EnumSubscriptionType.PRO);
         }
-        user.setUpdatedAt(new Date());
+        user.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         repositoryUser.save(user);
 
-        response.setId(user.getIdUser());
-        response.setEmail(user.getEmail());
-        response.setName(user.getName());
-        response.setRole(user.getRole().name().toLowerCase());
-        response.setSubscription(user.getSubscription().name().toLowerCase());
-        response.setComplexId(user.getComplexId());
-        response.setBlocked(user.getBlocked());
-
+        populateUserResponse(response, user);
         response.success();
         response.getListMessage().add("Suscripción actualizada a " + user.getSubscription().name() + " exitosamente.");
         return response;
@@ -195,9 +204,16 @@ public class BusinessUser {
         EntityUser user = optionalUser.get();
         boolean newBlockedState = user.getBlocked() == null || !user.getBlocked();
         user.setBlocked(newBlockedState);
-        user.setUpdatedAt(new Date());
+        user.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         repositoryUser.save(user);
 
+        populateUserResponse(response, user);
+        response.success();
+        response.getListMessage().add("Estado de bloqueo del usuario actualizado.");
+        return response;
+    }
+
+    private void populateUserResponse(ResponseUserGet response, EntityUser user) {
         response.setId(user.getIdUser());
         response.setEmail(user.getEmail());
         response.setName(user.getName());
@@ -205,10 +221,6 @@ public class BusinessUser {
         response.setSubscription(user.getSubscription().name().toLowerCase());
         response.setComplexId(user.getComplexId());
         response.setBlocked(user.getBlocked());
-
-        response.success();
-        response.getListMessage().add("Estado de bloqueo del usuario actualizado.");
-        return response;
     }
 
     @Transactional(readOnly = true)

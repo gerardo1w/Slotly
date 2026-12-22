@@ -36,9 +36,9 @@ export class AppComponent implements OnInit {
   profileMenuItems: MenuItem[] = [];
 
   constructor(
-    private authService: AuthService,
-    private router: Router,
-    public confirmDialog: ConfirmDialogService
+    private readonly authService: AuthService,
+    private readonly router: Router,
+    public readonly confirmDialog: ConfirmDialogService
   ) {}
 
   ngOnInit() {

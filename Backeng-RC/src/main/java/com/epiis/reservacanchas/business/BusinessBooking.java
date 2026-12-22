@@ -11,7 +11,14 @@ import com.epiis.reservacanchas.staticdata.EnumBookingStatus;
 import com.epiis.reservacanchas.staticdata.EnumTransactionType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class BusinessBooking {
@@ -90,10 +97,11 @@ public class BusinessBooking {
             }
         }
 
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
         booking.setStatus(bookingStatus);
         booking.setPaymentMethod(request.getPaymentMethod());
-        booking.setCreatedAt(new Date());
-        booking.setUpdatedAt(new Date());
+        booking.setCreatedAt(now);
+        booking.setUpdatedAt(now);
 
         repositoryBooking.save(booking);
 
@@ -104,25 +112,12 @@ public class BusinessBooking {
         transaction.setDescription("Reserva de cancha: " + request.getPitchName() + " (" + request.getClientName() + ")");
         transaction.setAmount(request.getPrice());
         transaction.setDate(request.getDate());
-        transaction.setCreatedAt(new Date());
-        transaction.setUpdatedAt(new Date());
+        transaction.setCreatedAt(now);
+        transaction.setUpdatedAt(now);
 
         repositoryTransaction.save(transaction);
 
-        response.setId(booking.getIdBooking());
-        response.setPitchId(booking.getPitchId());
-        response.setComplexId(booking.getComplexId());
-        response.setComplexName(booking.getComplexName());
-        response.setPitchName(booking.getPitchName());
-        response.setSport(booking.getSport());
-        response.setClientName(booking.getClientName());
-        response.setClientEmail(booking.getClientEmail());
-        response.setDate(booking.getDate());
-        response.setTimeSlot(booking.getTimeSlot());
-        response.setPrice(booking.getPrice());
-        response.setStatus(booking.getStatus().name().toLowerCase());
-        response.setPaymentMethod(booking.getPaymentMethod());
-
+        populateBookingResponse(response, booking);
         response.success();
         response.getListMessage().add("Reserva registrada exitosamente.");
         return response;
@@ -139,9 +134,10 @@ public class BusinessBooking {
             return response;
         }
 
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
         EntityBooking booking = optionalBooking.get();
         booking.setStatus(EnumBookingStatus.CANCELLED);
-        booking.setUpdatedAt(new Date());
+        booking.setUpdatedAt(now);
         repositoryBooking.save(booking);
 
         EntityTransaction transaction = new EntityTransaction();
@@ -151,10 +147,17 @@ public class BusinessBooking {
         transaction.setDescription("Reembolso / Cancelación de reserva: " + booking.getPitchName());
         transaction.setAmount(booking.getPrice());
         transaction.setDate(booking.getDate());
-        transaction.setCreatedAt(new Date());
-        transaction.setUpdatedAt(new Date());
+        transaction.setCreatedAt(now);
+        transaction.setUpdatedAt(now);
         repositoryTransaction.save(transaction);
 
+        populateBookingResponse(response, booking);
+        response.success();
+        response.getListMessage().add("Reserva cancelada exitosamente.");
+        return response;
+    }
+
+    private void populateBookingResponse(ResponseBookingGet response, EntityBooking booking) {
         response.setId(booking.getIdBooking());
         response.setPitchId(booking.getPitchId());
         response.setComplexId(booking.getComplexId());
@@ -168,10 +171,6 @@ public class BusinessBooking {
         response.setPrice(booking.getPrice());
         response.setStatus(booking.getStatus().name().toLowerCase());
         response.setPaymentMethod(booking.getPaymentMethod());
-
-        response.success();
-        response.getListMessage().add("Reserva cancelada exitosamente.");
-        return response;
     }
 
     @Transactional

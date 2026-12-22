@@ -21,7 +21,7 @@ public class RequestUserRegister {
     private String email;
 
     @NotBlank(message = "El campo \"password\" es requerido.")
-    @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$", message = "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.")
+    @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$", message = "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.")
     private String password;
 
     @NotBlank(message = "El campo \"role\" es requerido.")
@@ -43,7 +43,7 @@ public class RequestUserRegister {
         private String district;
 
         @NotBlank(message = "El campo \"phone\" del complejo es requerido.")
-        @Pattern(regexp = "^9[0-9]{8}$", message = "El teléfono debe empezar con 9 y tener exactamente 9 dígitos.")
+        @Pattern(regexp = "^9\\d{8}$", message = "El teléfono debe empezar con 9 y tener exactamente 9 dígitos.")
         private String phone;
     }
 }

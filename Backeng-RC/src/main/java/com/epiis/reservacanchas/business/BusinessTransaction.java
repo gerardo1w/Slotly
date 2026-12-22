@@ -7,7 +7,13 @@ import com.epiis.reservacanchas.dto.response.ResponseTransactionGet;
 import com.epiis.reservacanchas.staticdata.EnumTransactionType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class BusinessTransaction {
@@ -46,8 +52,9 @@ public class BusinessTransaction {
         transaction.setDescription(request.getDescription());
         transaction.setAmount(request.getAmount());
         transaction.setDate(request.getDate());
-        transaction.setCreatedAt(new Date());
-        transaction.setUpdatedAt(new Date());
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
+        transaction.setCreatedAt(now);
+        transaction.setUpdatedAt(now);
 
         repositoryTransaction.save(transaction);
 

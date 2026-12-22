@@ -24,18 +24,18 @@ export interface UserProfile {
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUserSubject = new BehaviorSubject<UserProfile | null>(null);
+  private readonly currentUserSubject = new BehaviorSubject<UserProfile | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
   // Inactivity tracking
   private inactivitySubscription?: Subscription;
-  private inactivityTimeout = 30 * 60 * 1000; // 30 minutes in milliseconds
+  private readonly inactivityTimeout = 30 * 60 * 1000; // 30 minutes in milliseconds
   private inactivityTimer: any;
 
   constructor(
-    private http: HttpClient, 
-    private ngZone: NgZone,
-    private router: Router
+    private readonly http: HttpClient, 
+    private readonly ngZone: NgZone,
+    private readonly router: Router
   ) {
     this.restoreSession();
   }
@@ -87,28 +87,6 @@ export class AuthService {
       return of({} as TokenResponse);
     }
 
-    /* COMENTADO DE MOMENTO - Para implementación futura con Keycloak:
-    const body = new HttpParams()
-      .set('grant_type', 'refresh_token')
-      .set('client_id', environment.keycloak.clientId)
-      .set('refresh_token', refreshToken);
-
-    const tokenUrl = `${environment.keycloak.url}/realms/${environment.keycloak.realm}/protocol/openid-connect/token`;
-
-    return this.http.post<TokenResponse>(tokenUrl, body.toString(), {
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-    }).pipe(
-      tap(res => {
-        localStorage.setItem('access_token', res.access_token);
-        localStorage.setItem('refresh_token', res.refresh_token);
-      }),
-      catchError(err => {
-        this.logout();
-        throw err;
-      })
-    );
-    */
-
     const profileStr = localStorage.getItem('user_profile');
     if (profileStr) {
       const profile = JSON.parse(profileStr) as UserProfile;
@@ -158,7 +136,7 @@ export class AuthService {
 
   public subscribeToPro(userId: string) {
     const profile = this.getUserProfile();
-    if (profile && profile.id === userId) {
+    if (profile?.id === userId) {
       profile.subscription = 'pro';
       this.updateUserProfile(profile);
     }
@@ -166,7 +144,9 @@ export class AuthService {
 
   // Helper to mock OIDC token encoding
   private base64urlEncode(str: string): string {
-    return btoa(unescape(encodeURIComponent(str)))
+    const utf8Bytes = new TextEncoder().encode(str);
+    const binary = Array.from(utf8Bytes, byte => String.fromCodePoint(byte)).join('');
+    return btoa(binary)
       .replaceAll('=', '')
       .replaceAll('+', '-')
       .replaceAll('/', '_');
@@ -177,13 +157,12 @@ export class AuthService {
     try {
       const parts = token.split('.');
       if (parts.length < 2) {
-        // Fallback for simple testing text token
         return JSON.parse(token);
       }
       const payload = atob(parts[1].replaceAll('-', '+').replaceAll('_', '/'));
       return JSON.parse(payload);
-    } catch (e) {
-      // Fallback
+    } catch (error) {
+      console.warn('Fallback decodeToken:', error);
       return { id: 'usr-1', email: 'cliente@test.com', name: 'User', role: 'client', subscription: 'free' };
     }
   }

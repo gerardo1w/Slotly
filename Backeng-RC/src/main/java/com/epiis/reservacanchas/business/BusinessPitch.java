@@ -9,7 +9,14 @@ import com.epiis.reservacanchas.dto.request.RequestPitchUpdate;
 import com.epiis.reservacanchas.dto.response.ResponsePitchGet;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class BusinessPitch {
@@ -65,24 +72,17 @@ public class BusinessPitch {
         pitch.setPricePerHour(request.getPricePerHour());
         pitch.setImage(request.getImage() != null && !request.getImage().isEmpty() ? request.getImage() : "assets/images/default-pitch.jpg");
         pitch.setActive(request.getActive());
-        pitch.setCreatedAt(new Date());
-        pitch.setUpdatedAt(new Date());
+        pitch.setCreatedAt(LocalDateTime.now(ZoneId.systemDefault()));
+        pitch.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
 
         repositoryPitch.save(pitch);
 
         EntityComplex complex = optionalComplex.get();
         complex.setPitchesCount((complex.getPitchesCount() == null ? 0 : complex.getPitchesCount()) + 1);
-        complex.setUpdatedAt(new Date());
+        complex.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
         repositoryComplex.save(complex);
 
-        response.setId(pitch.getIdPitch());
-        response.setComplexId(pitch.getComplexId());
-        response.setName(pitch.getName());
-        response.setSport(pitch.getSport());
-        response.setPricePerHour(pitch.getPricePerHour());
-        response.setImage(pitch.getImage());
-        response.setActive(pitch.getActive());
-
+        populatePitchResponse(response, pitch);
         response.success();
         response.getListMessage().add("Cancha registrada exitosamente.");
         return response;
@@ -107,18 +107,11 @@ public class BusinessPitch {
             pitch.setImage(request.getImage());
         }
         pitch.setActive(request.getActive());
-        pitch.setUpdatedAt(new Date());
+        pitch.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
 
         repositoryPitch.save(pitch);
 
-        response.setId(pitch.getIdPitch());
-        response.setComplexId(pitch.getComplexId());
-        response.setName(pitch.getName());
-        response.setSport(pitch.getSport());
-        response.setPricePerHour(pitch.getPricePerHour());
-        response.setImage(pitch.getImage());
-        response.setActive(pitch.getActive());
-
+        populatePitchResponse(response, pitch);
         response.success();
         response.getListMessage().add("Cancha actualizada exitosamente.");
         return response;
@@ -143,10 +136,17 @@ public class BusinessPitch {
             EntityComplex complex = optionalComplex.get();
             int currentCount = complex.getPitchesCount() == null ? 0 : complex.getPitchesCount();
             complex.setPitchesCount(Math.max(0, currentCount - 1));
-            complex.setUpdatedAt(new Date());
+            complex.setUpdatedAt(LocalDateTime.now(ZoneId.systemDefault()));
             repositoryComplex.save(complex);
         }
 
+        populatePitchResponse(response, pitch);
+        response.success();
+        response.getListMessage().add("Cancha eliminada exitosamente.");
+        return response;
+    }
+
+    private void populatePitchResponse(ResponsePitchGet response, EntityPitch pitch) {
         response.setId(pitch.getIdPitch());
         response.setComplexId(pitch.getComplexId());
         response.setName(pitch.getName());
@@ -154,9 +154,5 @@ public class BusinessPitch {
         response.setPricePerHour(pitch.getPricePerHour());
         response.setImage(pitch.getImage());
         response.setActive(pitch.getActive());
-
-        response.success();
-        response.getListMessage().add("Cancha eliminada exitosamente.");
-        return response;
     }
 }

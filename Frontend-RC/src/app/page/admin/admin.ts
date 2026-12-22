@@ -7,7 +7,6 @@ import { AuthService, UserProfile } from '../../auth/auth.service';
 import { 
   apiUserGetAll, 
   apiUserToggleBlock,
-  apiUserSubscribeToPro,
   apiComplexGetAll, 
   apiComplexApprove, 
   apiBookingGetAll 
@@ -79,14 +78,14 @@ export class AdminDashboardComponent implements OnInit {
   ];
 
   constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-    private router: Router
+    private readonly http: HttpClient,
+    private readonly authService: AuthService,
+    private readonly router: Router
   ) {}
 
   ngOnInit() {
     this.currentUser = this.authService.getUserProfile();
-    if (!this.currentUser || this.currentUser.role !== 'admin') {
+    if (this.currentUser?.role !== 'admin') {
       this.router.navigate(['/login']);
       return;
     }
@@ -188,9 +187,9 @@ export class AdminDashboardComponent implements OnInit {
     if (!this.searchQuery.trim()) return this.allUsers;
     const q = this.searchQuery.toLowerCase();
     return this.allUsers.filter(u => 
-      (u.name && u.name.toLowerCase().includes(q)) ||
-      (u.email && u.email.toLowerCase().includes(q)) ||
-      (u.role && u.role.toLowerCase().includes(q))
+      u.name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q) ||
+      u.role?.toLowerCase().includes(q)
     );
   }
 
@@ -198,9 +197,9 @@ export class AdminDashboardComponent implements OnInit {
     if (!this.searchQuery.trim()) return this.allComplexes;
     const q = this.searchQuery.toLowerCase();
     return this.allComplexes.filter(c => 
-      (c.name && c.name.toLowerCase().includes(q)) ||
-      (c.district && c.district.toLowerCase().includes(q)) ||
-      (c.address && c.address.toLowerCase().includes(q))
+      c.name?.toLowerCase().includes(q) ||
+      c.district?.toLowerCase().includes(q) ||
+      c.address?.toLowerCase().includes(q)
     );
   }
 
@@ -208,10 +207,10 @@ export class AdminDashboardComponent implements OnInit {
     if (!this.searchQuery.trim()) return this.allBookings;
     const q = this.searchQuery.toLowerCase();
     return this.allBookings.filter(b => 
-      (b.clientName && b.clientName.toLowerCase().includes(q)) ||
-      (b.complexName && b.complexName.toLowerCase().includes(q)) ||
-      (b.sport && b.sport.toLowerCase().includes(q)) ||
-      (b.date && b.date.toLowerCase().includes(q))
+      b.clientName?.toLowerCase().includes(q) ||
+      b.complexName?.toLowerCase().includes(q) ||
+      b.sport?.toLowerCase().includes(q) ||
+      b.date?.toLowerCase().includes(q)
     );
   }
 

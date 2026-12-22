@@ -6,13 +6,15 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService, UserProfile } from '../../auth/auth.service';
 import { apiComplexGetAll, apiPitchGetAll } from '../../api/api';
 import { ResponseComplexGet, ResponsePitchGet } from '../../api/models';
+import { ClientUserFooterComponent } from '../../shared/components/client-user-footer/client-user-footer';
 
 @Component({
   selector: 'app-complex',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    ClientUserFooterComponent
   ],
   templateUrl: './complex.html',
   styleUrls: ['./complex.css']
@@ -46,9 +48,9 @@ export class ComplexComponent implements OnInit {
   }
 
   constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-    private router: Router
+    private readonly http: HttpClient,
+    private readonly authService: AuthService,
+    private readonly router: Router
   ) {}
 
   ngOnInit() {

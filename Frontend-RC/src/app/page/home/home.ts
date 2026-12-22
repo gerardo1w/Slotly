@@ -8,7 +8,7 @@ import { AuthService } from '../../auth/auth.service';
   template: `<div class="p-8 text-center text-gray-400">Redireccionando...</div>`
 })
 export class HomeComponent implements OnInit {
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private readonly authService: AuthService, private readonly router: Router) {}
 
   ngOnInit() {
     const user = this.authService.getUserProfile();
