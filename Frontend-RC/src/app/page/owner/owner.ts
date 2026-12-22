@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService, UserProfile } from '../../auth/auth.service';
-import { 
-  apiComplexGetAll, 
+import {
+  apiComplexGetAll,
   apiComplexUpdate,
-  apiPitchGetAll, 
-  apiPitchInsert, 
-  apiPitchUpdate, 
+  apiPitchGetAll,
+  apiPitchInsert,
+  apiPitchUpdate,
   apiPitchDelete,
   apiBookingGetAll,
   apiBookingCancel,
@@ -70,7 +70,7 @@ export class OwnerDashboardComponent implements OnInit {
   historySearchTerm = '';
   historyStatusFilter: 'all' | 'active' | 'reserved' | 'cancelled' = 'all';
 
-  // Plan management — false = Plan Free, true = Plan Pro
+  // Plan management — false = Plan Free, true = Plan Pro (resolved from user profile in ngOnInit)
   isPro = false;
 
   // Mi Local form fields
@@ -92,12 +92,12 @@ export class OwnerDashboardComponent implements OnInit {
   totalRevenue = 0;
   occupancyRate = 0;
   currentBalance = 0;
-  
+
   todayIncomes = 0;
   todayExpenses = 0;
   todayExpensesCount = 0;
   weeklyIncomes = 0;
-  
+
   freeHoursCount = 56;
   occupiedHoursCount = 37;
   reservedHoursCount = 12;
@@ -181,7 +181,7 @@ export class OwnerDashboardComponent implements OnInit {
     private http: HttpClient,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.currentUser = this.authService.getUserProfile();
@@ -190,6 +190,8 @@ export class OwnerDashboardComponent implements OnInit {
       return;
     }
     this.loadComplexInfo();
+    // Derive isPro from user profile subscription
+    this.isPro = this.currentUser?.subscription === 'pro';
   }
 
   loadComplexInfo() {
@@ -198,7 +200,7 @@ export class OwnerDashboardComponent implements OnInit {
       next: (complexes) => {
         // Try to find the complex by matching ownerId
         let complex = complexes.find(c => c.ownerId === this.currentUser?.id);
-        
+
         // Fallback: search by complexId from the user profile if present
         if (!complex && this.currentUser?.complexId) {
           complex = complexes.find(c => c.id === this.currentUser?.complexId);
@@ -233,7 +235,7 @@ export class OwnerDashboardComponent implements OnInit {
 
   saveComplexChanges() {
     if (!this.myComplex) return;
-    
+
     const payload: ResponseComplexGet = {
       ...this.myComplex,
       name: this.complexFormName,
@@ -365,11 +367,11 @@ export class OwnerDashboardComponent implements OnInit {
 
   calculateMetrics() {
     const todayStr = new Date().toISOString().split('T')[0];
-    
+
     let incomesToday = 0;
     let expensesToday = 0;
     let expensesTodayCount = 0;
-    
+
     const parsedExpenses: any[] = [];
     let expServicios = 0;
     let expMantenimiento = 0;
@@ -381,10 +383,10 @@ export class OwnerDashboardComponent implements OnInit {
 
     this.myTransactions.forEach(t => {
       if (t.type === 'expense') {
-        const parts = t.description.split(': ');
+        const parts = (t.description || '').split(': ');
         const category = parts.length > 1 ? parts[0] : 'Servicios';
         const desc = parts.length > 1 ? parts[1] : t.description;
-        
+
         parsedExpenses.push({
           id: t.id,
           date: t.date,
@@ -404,22 +406,22 @@ export class OwnerDashboardComponent implements OnInit {
           expensesTodayCount++;
         }
       } else {
-        let desc = t.description;
+        let desc = t.description || '';
         let sub = 'Cancha';
         let canchaName = '—';
-        
-        if (desc.startsWith('Tipo:')) {
+
+        if (desc?.startsWith('Tipo:')) {
           // Manually registered income: "Tipo: Bebidas | Cancha: — | Agua y Gatorade"
           const parts = desc.split(' | ');
           if (parts.length >= 3) {
-            sub = parts[0].replace('Tipo: ', '').trim();
-            canchaName = parts[1].replace('Cancha: ', '').trim();
+            sub = parts[0].replaceAll('Tipo: ', '').trim();
+            canchaName = parts[1].replaceAll('Cancha: ', '').trim();
             desc = parts[2].trim();
           }
         } else {
           // Booking-created income
           if (desc.includes('Reserva')) {
-            desc = desc.replace('Reserva ', '');
+            desc = desc.replaceAll('Reserva ', '');
           }
           if (desc.includes('Cancha 1')) canchaName = 'Cancha 1';
           else if (desc.includes('Cancha 2')) canchaName = 'Cancha 2';
@@ -427,7 +429,7 @@ export class OwnerDashboardComponent implements OnInit {
           else if (desc.includes('Cancha 4')) canchaName = 'Cancha 4';
           else if (desc.includes('Cancha 5')) canchaName = 'Cancha 5';
         }
-        
+
         parsedIncomes.push({
           id: t.id,
           description: desc,
@@ -446,7 +448,7 @@ export class OwnerDashboardComponent implements OnInit {
     this.expensesList = parsedExpenses;
     this.incomesList = parsedIncomes;
     this.latestIncomes = parsedIncomes.slice(0, 5);
-    
+
     let totalIncomesSum = 0;
     parsedIncomes.forEach(inc => {
       totalIncomesSum += inc.amount;
@@ -596,7 +598,7 @@ export class OwnerDashboardComponent implements OnInit {
     const bookings = this.myBookings;
     this.scheduleRows = hours.map(h => {
       const cells = this.weekDates.map((wDate, idx) => {
-        const b = bookings.find(booking => 
+        const b = bookings.find(booking =>
           booking.pitchId === this.selectedPitchForSchedule?.id &&
           booking.date === wDate.date &&
           booking.timeSlot === h.slot &&
@@ -625,7 +627,7 @@ export class OwnerDashboardComponent implements OnInit {
         cells: cells
       };
     });
-    
+
     this.calculateMetrics();
   }
 
@@ -674,7 +676,7 @@ export class OwnerDashboardComponent implements OnInit {
       pitchName: this.selectedPitchForSchedule.name,
       sport: this.selectedPitchForSchedule.sport,
       clientName: this.manualClientName.trim(),
-      clientEmail: this.manualClientEmail.trim() || `${this.manualClientName.trim().toLowerCase().replace(/\s+/g, '.')}@manual.local`,
+      clientEmail: this.manualClientEmail.trim() || `${this.manualClientName.trim().toLowerCase().replaceAll(/\s+/g, '.')}@manual.local`,
       date: this.manualBookingCell.date,
       timeSlot: this.manualBookingCell.timeSlot,
       price: this.selectedPitchForSchedule.pricePerHour,
@@ -919,8 +921,8 @@ export class OwnerDashboardComponent implements OnInit {
       return;
     }
 
-    const status = this.prodQuantity <= this.prodMinStock 
-      ? (this.prodQuantity === 0 ? 'Agotado' : 'Bajo Stock') 
+    const status = this.prodQuantity <= this.prodMinStock
+      ? (this.prodQuantity === 0 ? 'Agotado' : 'Bajo Stock')
       : 'OK';
 
     const newProd: Product = {
@@ -958,7 +960,8 @@ export class OwnerDashboardComponent implements OnInit {
       return;
     }
 
-    const txId = 't-' + Date.now() + Math.floor(Math.random() * 1000);
+    const randomNum = crypto.getRandomValues(new Uint32Array(1))[0] % 1000;
+    const txId = 't-' + Date.now() + '-' + randomNum;
     const newTx: ResponseTransactionGet = {
       id: txId,
       complexId: this.myComplex.id,
@@ -973,8 +976,8 @@ export class OwnerDashboardComponent implements OnInit {
 
     // Optional API call, ignored if backend is offline
     apiTransactionInsert(this.http, newTx).subscribe({
-      next: () => {},
-      error: () => {}
+      next: () => { },
+      error: () => { }
     });
 
     this.txAmount = 0;
@@ -1003,7 +1006,8 @@ export class OwnerDashboardComponent implements OnInit {
     }
 
     const formattedDescription = `Tipo: ${this.incomeType} | Cancha: ${this.incomePitchId} | ${this.incomeDescription}`;
-    const txId = 't-' + Date.now() + Math.floor(Math.random() * 1000);
+    const randomNum = crypto.getRandomValues(new Uint32Array(1))[0] % 1000;
+    const txId = 't-' + Date.now() + '-' + randomNum;
 
     const newTx: ResponseTransactionGet = {
       id: txId,
@@ -1019,8 +1023,8 @@ export class OwnerDashboardComponent implements OnInit {
 
     // Optional API call, ignored if backend is offline
     apiTransactionInsert(this.http, newTx).subscribe({
-      next: () => {},
-      error: () => {}
+      next: () => { },
+      error: () => { }
     });
 
     this.incomeAmount = 0;
@@ -1051,17 +1055,17 @@ export class OwnerDashboardComponent implements OnInit {
     this.myTransactions.forEach(t => {
       if (t.date === targetDate) {
         if (t.type === 'income') {
-          let desc = t.description;
+          let desc = t.description || '';
           if (desc.startsWith('Tipo:')) {
             const parts = desc.split(' | ');
             if (parts.length >= 3) desc = parts[2].trim();
           } else if (desc.includes('Reserva')) {
-            desc = desc.replace('Reserva ', '');
+            desc = desc.replaceAll('Reserva ', '');
           }
           incs.push({ description: desc, amount: t.amount });
           incSum += t.amount;
         } else {
-          const parts = t.description.split(': ');
+          const parts = (t.description || '').split(': ');
           const desc = parts.length > 1 ? parts[1] : t.description;
           exps.push({ description: desc, amount: t.amount });
           expSum += t.amount;
@@ -1078,7 +1082,7 @@ export class OwnerDashboardComponent implements OnInit {
 
   saveClosure() {
     if (!this.myComplex) return;
-    
+
     const closureId = 'c-' + Date.now();
     const newClosure: ResponseClosureGet = {
       id: closureId,
@@ -1095,8 +1099,8 @@ export class OwnerDashboardComponent implements OnInit {
 
     // Optional API call
     apiClosureInsert(this.http, newClosure).subscribe({
-      next: () => {},
-      error: () => {}
+      next: () => { },
+      error: () => { }
     });
 
     this.infoMessage = `Caja cerrada con éxito para el día ${this.closureDate}.`;
@@ -1114,7 +1118,7 @@ export class OwnerDashboardComponent implements OnInit {
 
   /** Returns true if another booking for the exact same pitch, date and slot is already confirmed (active) */
   isSlotConflictAccepted(req: ResponseBookingGetAll): boolean {
-    return this.myBookings.some(b => 
+    return this.myBookings.some(b =>
       b.id !== req.id &&
       b.pitchId === req.pitchId &&
       b.date === req.date &&
@@ -1233,7 +1237,7 @@ export class OwnerDashboardComponent implements OnInit {
     }
     if (this.historySearchTerm.trim()) {
       const term = this.historySearchTerm.toLowerCase();
-      list = list.filter(b => 
+      list = list.filter(b =>
         (b.clientName && b.clientName.toLowerCase().includes(term)) ||
         (b.clientEmail && b.clientEmail.toLowerCase().includes(term)) ||
         (b.pitchName && b.pitchName.toLowerCase().includes(term)) ||

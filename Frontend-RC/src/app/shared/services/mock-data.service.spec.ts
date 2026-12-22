@@ -1,106 +1,165 @@
 import { TestBed } from '@angular/core/testing';
-import { MockDataService, Booking, Pitch } from './mock-data.service';
+import { MockDataService, User, Complex, Pitch, Booking, Transaction, CashClosure } from './mock-data.service';
 
 describe('MockDataService', () => {
   let service: MockDataService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [MockDataService] });
+    TestBed.configureTestingModule({
+      providers: [MockDataService]
+    });
     service = TestBed.inject(MockDataService);
   });
 
-  describe('Usuarios', () => {
-    it('debería cargar usuarios iniciales al instanciarse', () => {
-      service.getUsers().subscribe(users => {
-        expect(users.length).toBeGreaterThan(0);
-      });
-    });
+  it('debería inicializarse con datos semilla', () => {
+    let users: User[] = [];
+    let complexes: Complex[] = [];
+    let pitches: Pitch[] = [];
+    let bookings: Booking[] = [];
 
-    it('debería encontrar un usuario con email "admin@test.com"', () => {
-      service.getUsers().subscribe(users => {
-        const admin = users.find(u => u.email === 'admin@test.com');
-        expect(admin).toBeTruthy();
-        expect(admin?.role).toBe('admin');
-      });
-    });
+    service.getUsers().subscribe(u => { users = u; });
+    service.getComplexes().subscribe(c => { complexes = c; });
+    service.getPitches().subscribe(p => { pitches = p; });
+    service.getBookings().subscribe(b => { bookings = b; });
 
-    it('toggleBlockUser() debería ejecutar la función de bloqueo sin lanzar error', () => {
-      expect(() => service.toggleBlockUser('usr-1')).not.toThrow();
-    });
+    expect(users.length).toBeGreaterThan(0);
+    expect(complexes.length).toBeGreaterThan(0);
+    expect(pitches.length).toBeGreaterThan(0);
+    expect(bookings.length).toBeGreaterThan(0);
   });
 
-  describe('Canchas (Pitches)', () => {
-    it('getPitches() debería retornar al menos una cancha', () => {
-      service.getPitches().subscribe(pitches => {
-        expect(pitches.length).toBeGreaterThan(0);
-      });
-    });
+  it('login() debería autenticar, rechazar bloqueados y rechazar desconocidos', () => {
+    let logged: User | null = null;
+    service.login('cliente@test.com', '123').subscribe(u => { logged = u; });
+    expect(logged).toBeTruthy();
 
-    it('getPitchesByComplex() debería filtrar canchas por complexId', () => {
-      service.getPitchesByComplex('cplx-1').subscribe(pitches => {
-        pitches.forEach(p => expect(p.complexId).toBe('cplx-1'));
-      });
-    });
+    let current: User | null = null;
+    service.getCurrentUser().subscribe(u => { current = u; });
+    expect(current).toBeTruthy();
 
-    it('addPitch() debería agregar una nueva cancha', () => {
-      const newPitch: Omit<Pitch, 'id'> = {
-        complexId: 'cplx-1',
-        name: 'Cancha Nueva Test',
-        sport: 'Tenis',
-        pricePerHour: 45,
-        image: '',
-        active: true
-      };
-      service.addPitch(newPitch);
+    service.toggleBlockUser('usr-1');
+    let blockedErr = '';
+    service.login('cliente@test.com', '123').subscribe({ error: e => { blockedErr = e; } });
+    expect(blockedErr).toContain('bloqueado');
 
-      service.getPitches().subscribe(pitches => {
-        const found = pitches.find(p => p.name === 'Cancha Nueva Test');
-        expect(found).toBeTruthy();
-      });
-    });
+    let notFoundErr = '';
+    service.login('noexiste@test.com', '123').subscribe({ error: e => { notFoundErr = e; } });
+    expect(notFoundErr).toContain('incorrectas');
 
-    it('deletePitch() debería eliminar la cancha del sistema', () => {
-      service.deletePitch('pch-1');
-      service.getPitches().subscribe(pitches => {
-        const deleted = pitches.find(p => p.id === 'pch-1');
-        expect(deleted).toBeUndefined();
-      });
-    });
+    service.logout();
+    expect(current).toBeNull();
   });
 
-  describe('Complejos (Complexes)', () => {
-    it('getComplexes() debería retornar complejos iniciales', () => {
-      service.getComplexes().subscribe(complexes => {
-        expect(complexes.length).toBeGreaterThan(0);
-      });
-    });
+  it('register() debería validar duplicados y registrar clientes y dueños con complejo', () => {
+    let dupErr = '';
+    service.register('Dup', 'cliente@test.com', 'client').subscribe({ error: e => { dupErr = e; } });
+    expect(dupErr).toContain('ya se encuentra registrado');
 
-    it('getApprovedComplexes() debería retornar solo complejos aprobados', () => {
-      service.getApprovedComplexes().subscribe(complexes => {
-        complexes.forEach(c => expect(c.status).toBe('approved'));
-      });
-    });
+    let clientUser: User | undefined;
+    service.register('Nuevo Cliente', 'nuevo.cli@test.com', 'client').subscribe(u => { clientUser = u; });
+    expect(clientUser?.role).toBe('client');
+
+    let ownerUser: User | undefined;
+    service.register('Nuevo Dueno', 'nuevo.own@test.com', 'owner', {
+      name: 'Complejo Nuevo',
+      address: 'Av. 1',
+      district: 'Abancay',
+      phone: '987654321'
+    }).subscribe(u => { ownerUser = u; });
+    expect(ownerUser?.complexId).toBeTruthy();
+
+    if (ownerUser?.complexId) {
+      service.approveComplex(ownerUser.complexId);
+    }
+    let approved: Complex[] = [];
+    service.getApprovedComplexes().subscribe(c => { approved = c; });
+    expect(approved.some(c => c.id === ownerUser?.complexId)).toBeTrue();
   });
 
-  describe('Reservas (Bookings)', () => {
-    it('getBookings() debería retornar reservas iniciales', () => {
-      service.getBookings().subscribe(bookings => {
-        expect(bookings.length).toBeGreaterThan(0);
-      });
+  it('debería gestionar canchas (agregar, actualizar, filtrar y eliminar)', () => {
+    service.addPitch({
+      complexId: 'cplx-1',
+      name: 'Cancha Extra',
+      sport: 'Tenis',
+      pricePerHour: 90,
+      image: 'img.jpg',
+      active: true
     });
 
-    it('cancelBooking() debería cambiar el estado a "cancelled"', () => {
-      service.cancelBooking('bkg-1');
-      service.getBookings().subscribe(bookings => {
-        const cancelled = bookings.find(b => b.id === 'bkg-1');
-        expect(cancelled?.status).toBe('cancelled');
-      });
-    });
+    let pitches: Pitch[] = [];
+    service.getPitchesByComplex('cplx-1').subscribe(p => { pitches = p; });
+    const created = pitches.find(p => p.name === 'Cancha Extra');
+    expect(created).toBeTruthy();
 
-    it('getBookingsByClient() debería retornar solo reservas del email dado', () => {
-      service.getBookingsByClient('cliente@test.com').subscribe(bookings => {
-        bookings.forEach(b => expect(b.clientEmail.toLowerCase()).toBe('cliente@test.com'));
-      });
-    });
+    if (created) {
+      service.updatePitch({ ...created, name: 'Cancha Extra Editada' });
+      expect(pitches.some(p => p.name === 'Cancha Extra Editada')).toBeTrue();
+
+      service.deletePitch(created.id);
+      expect(pitches.some(p => p.id === created.id)).toBeFalse();
+    }
+  });
+
+  it('debería crear, detectar duplicados y cancelar reservas', () => {
+    const req = {
+      pitchId: 'pch-2',
+      complexId: 'cplx-2',
+      complexName: 'Arena Vóley Club',
+      pitchName: 'Cancha Vóley Arena',
+      sport: 'Vóley',
+      clientName: 'Ana',
+      clientEmail: 'ana@test.com',
+      date: '2099-05-05',
+      timeSlot: '18:00 - 19:00',
+      price: 60,
+      paymentMethod: 'Yape' as const
+    };
+
+    let created: Booking | undefined;
+    service.createBooking(req).subscribe(b => { created = b; });
+    expect(created?.status).toBe('active');
+
+    let dupErr = '';
+    service.createBooking(req).subscribe({ error: e => { dupErr = e; } });
+    expect(dupErr).toContain('ya está reservado');
+
+    let byClient: Booking[] = [];
+    service.getBookingsByClient('ana@test.com').subscribe(b => { byClient = b; });
+    expect(byClient).toHaveSize(1);
+
+    let byComplex: Booking[] = [];
+    service.getBookingsByComplex('cplx-2').subscribe(b => { byComplex = b; });
+    expect(byComplex.length).toBeGreaterThan(0);
+
+    service.cancelBooking('non-existent');
+    if (created) {
+      service.cancelBooking(created.id);
+    }
+    expect(byClient[0].status).toBe('cancelled');
+  });
+
+  it('debería actualizar suscripción a PRO y realizar cierre de caja', () => {
+    service.login('dueno.free@test.com', '123').subscribe();
+    service.subscribeToPro('usr-2');
+
+    let current: User | null = null;
+    service.getCurrentUser().subscribe(u => { current = u; });
+    expect((current as User | null)?.subscription).toBe('pro');
+
+    let txs: Transaction[] = [];
+    service.getTransactionsByComplex('cplx-2').subscribe(t => { txs = t; });
+    expect(txs.length).toBeGreaterThan(0);
+
+    let closure: CashClosure | undefined;
+    service.doCashClosure('cplx-2', 'Sofía').subscribe(c => { closure = c; });
+    expect(closure).toBeTruthy();
+
+    let closures: CashClosure[] = [];
+    service.getClosuresByComplex('cplx-2').subscribe(c => { closures = c; });
+    expect(closures).toHaveSize(1);
+
+    let alreadyErr = '';
+    service.doCashClosure('cplx-2', 'Sofía').subscribe({ error: e => { alreadyErr = e; } });
+    expect(alreadyErr).toContain('ya se ha realizado');
   });
 });

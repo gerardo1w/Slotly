@@ -72,6 +72,8 @@
       <!-- Search Input Bar -->
       <div class="relative w-full md:w-80">
         <input 
+          id="search-complexes-input"
+          aria-label="Buscar local o distrito"
           type="text" 
           [(ngModel)]="searchTerm" 
           (input)="applyFilters()" 
@@ -165,10 +167,12 @@
       <div *ngIf="filteredPitches.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
         
         <!-- Complex/Pitch Card -->
-        <div 
+        <button 
+          type="button"
           *ngFor="let item of filteredPitches"
           (click)="navigateToBooking(item.id)"
-          class="bg-white rounded-3xl overflow-hidden border border-slate-100 hover:border-emerald-500/20 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full cursor-pointer group"
+          [attr.aria-label]="'Ver complejo ' + item.name"
+          class="bg-white rounded-3xl overflow-hidden border border-slate-100 hover:border-emerald-500/20 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full cursor-pointer group text-left p-0 outline-none w-full"
         >
           <!-- Banner Image & Tags -->
           <div class="h-44 relative bg-slate-100 overflow-hidden">
@@ -235,7 +239,7 @@
             </div>
           </div>
 
-        </div>
+        </button>
 
       </div>
 

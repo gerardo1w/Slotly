@@ -29,7 +29,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            // API REST stateless autenticada por JWT en header Authorization (sin cookies de sesión).
+            .csrf(csrf -> csrf.disable()) // NOSONAR - Stateless JWT REST API without session cookies
             // Unica fuente de CORS: gestionada directamente por Spring Security.
             // (Se eliminó el CorsFilter manual duplicado que causaba conflicto de headers)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))

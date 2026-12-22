@@ -1,239 +1,929 @@
-<div class="min-h-screen bg-[#0b111e] text-gray-100 pb-12 animate-fade-in">
-  <!-- Top Navigation Bar -->
-  <header class="bg-[#151c2c] border-b border-gray-800 sticky top-0 z-30 shadow-lg px-4 md:px-8 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 flex items-center justify-center shadow-lg shadow-red-500/10">
-        <i class="pi pi-shield text-lg"></i>
+<div class="flex min-h-screen bg-[#f8fafc] text-slate-800 font-sans antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- LEFT SIDEBAR (Stripe-like Navigation) -->
+  <!-- ========================================================================= -->
+  <aside class="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between flex-shrink-0 z-20">
+    <div class="flex flex-col">
+      
+      <!-- Brand & Org Switcher -->
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-black text-xs shadow-sm">
+            S
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-slate-900 leading-tight">Slotly Platform</span>
+            <span class="text-[10px] text-slate-400 font-medium">Control Central Admin</span>
+          </div>
+        </div>
+        <i class="pi pi-chevron-down text-[10px] text-slate-400"></i>
       </div>
-      <div>
-        <h1 class="text-base font-bold text-gray-100 leading-tight">
-          Panel de Administración
-        </h1>
-        <p class="text-[10px] text-gray-400 mt-0.5">Control del Sistema CanchaCraft</p>
-      </div>
-    </div>
 
-    <!-- Center Menu Links -->
-    <nav class="hidden md:flex bg-[#0b111e] p-1 rounded-lg border border-gray-800 gap-1 text-xs">
-      <button
-        (click)="activeSection = 'dashboard'"
-        [class]="activeSection === 'dashboard' ? 'bg-red-600 text-white font-semibold' : 'text-gray-400 hover:text-gray-200'"
-        class="px-4 py-1.5 rounded-md transition-all outline-none"
-      >
-        Métricas Globales
-      </button>
-      <button
-        (click)="activeSection = 'moderation'"
-        [class]="activeSection === 'moderation' ? 'bg-red-600 text-white font-semibold' : 'text-gray-400 hover:text-gray-200'"
-        class="px-4 py-1.5 rounded-md transition-all outline-none"
-      >
-        Aprobar Complejos
-        <span *ngIf="pendingComplexesCount > 0" class="ml-1 px-1.5 py-0.5 text-[9px] bg-red-500 text-white rounded-full font-bold">
-          {{ pendingComplexesCount }}
-        </span>
-      </button>
-      <button
-        (click)="activeSection = 'users'"
-        [class]="activeSection === 'users' ? 'bg-red-600 text-white font-semibold' : 'text-gray-400 hover:text-gray-200'"
-        class="px-4 py-1.5 rounded-md transition-all outline-none"
-      >
-        Directorio de Usuarios
-      </button>
-    </nav>
-  </header>
+      <!-- Main Navigation Menu -->
+      <div class="px-3 py-4 space-y-6">
+        
+        <!-- Primary Links -->
+        <div class="space-y-0.5">
+          <button
+            (click)="activeSection = 'dashboard'"
+            [class]="activeSection === 'dashboard' ? 'bg-slate-100 text-slate-900 font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all border-none outline-none cursor-pointer text-left"
+          >
+            <i class="pi pi-home text-[13px] text-slate-500"></i>
+            <span>Resumen</span>
+          </button>
 
-  <!-- Mobile Navigation -->
-  <div class="md:hidden flex bg-[#151c2c] border-b border-gray-800 p-2 text-[10px] justify-around">
-    <button (click)="activeSection = 'dashboard'" [class]="activeSection === 'dashboard' ? 'text-red-400 font-bold' : 'text-gray-400'" class="p-2 transition-all outline-none">Métricas</button>
-    <button (click)="activeSection = 'moderation'" [class]="activeSection === 'moderation' ? 'text-red-400 font-bold' : 'text-gray-400'" class="p-2 transition-all outline-none">
-      Aprobar ({{ pendingComplexesCount }})
-    </button>
-    <button (click)="activeSection = 'users'" [class]="activeSection === 'users' ? 'text-red-400 font-bold' : 'text-gray-400'" class="p-2 transition-all outline-none">Usuarios</button>
-  </div>
+          <button
+            (click)="activeSection = 'moderation'"
+            [class]="activeSection === 'moderation' ? 'bg-slate-100 text-slate-900 font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-all border-none outline-none cursor-pointer text-left"
+          >
+            <span class="flex items-center gap-3">
+              <i class="pi pi-shield text-[13px] text-slate-500"></i>
+              <span>Moderación</span>
+            </span>
+            <span *ngIf="pendingComplexesCount > 0" class="px-1.5 py-0.2 bg-amber-500 text-white text-[9px] rounded-full font-bold">
+              {{ pendingComplexesCount }}
+            </span>
+          </button>
 
-  <!-- Global Alerts -->
-  <div class="max-w-7xl mx-auto px-4 mt-6">
-    <div *ngIf="infoMessage" class="p-4 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-3 animate-fade-in">
-      <i class="pi pi-check-circle text-lg"></i>
-      <span>{{ infoMessage }}</span>
-    </div>
-  </div>
+          <button
+            (click)="activeSection = 'users'"
+            [class]="activeSection === 'users' ? 'bg-slate-100 text-slate-900 font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all border-none outline-none cursor-pointer text-left"
+          >
+            <i class="pi pi-users text-[13px] text-slate-500"></i>
+            <span>Usuarios</span>
+          </button>
 
-  <!-- SECTION: METRICS DASHBOARD -->
-  <div *ngIf="activeSection === 'dashboard'" class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-      <div class="bg-[#151c2c] border border-gray-800 rounded-xl p-6 shadow-lg flex items-center justify-between">
+          <button
+            (click)="activeSection = 'complexes'"
+            [class]="activeSection === 'complexes' ? 'bg-slate-100 text-slate-900 font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all border-none outline-none cursor-pointer text-left"
+          >
+            <i class="pi pi-building text-[13px] text-slate-500"></i>
+            <span>Complejos</span>
+          </button>
+
+          <button
+            (click)="activeSection = 'bookings'"
+            [class]="activeSection === 'bookings' ? 'bg-slate-100 text-slate-900 font-semibold shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all border-none outline-none cursor-pointer text-left"
+          >
+            <i class="pi pi-calendar text-[13px] text-slate-500"></i>
+            <span>Reservas</span>
+          </button>
+        </div>
+
+        <!-- Shortcuts Section -->
         <div>
-          <span class="text-xs text-gray-500 uppercase font-semibold">Usuarios Registrados</span>
-          <h2 class="text-3xl font-extrabold text-gray-100 mt-1">{{ totalRegisteredUsers }}</h2>
-          <span class="text-[10px] text-gray-400 block mt-2">Clientes, Dueños y Admins</span>
-        </div>
-        <div class="w-12 h-12 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center text-xl">
-          <i class="pi pi-users"></i>
-        </div>
-      </div>
-
-      <div class="bg-[#151c2c] border border-gray-800 rounded-xl p-6 shadow-lg flex items-center justify-between">
-        <div>
-          <span class="text-xs text-gray-500 uppercase font-semibold">Complejos Aprobados</span>
-          <h2 class="text-3xl font-extrabold text-emerald-400 mt-1">{{ approvedComplexesCount }}</h2>
-          <span class="text-[10px] text-gray-400 block mt-2">Activos en buscador</span>
-        </div>
-        <div class="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-xl">
-          <i class="pi pi-check-circle"></i>
-        </div>
-      </div>
-
-      <div class="bg-[#151c2c] border border-gray-800 rounded-xl p-6 shadow-lg flex items-center justify-between">
-        <div>
-          <span class="text-xs text-gray-500 uppercase font-semibold">Complejos Pendientes</span>
-          <h2 class="text-3xl font-extrabold text-yellow-500 mt-1">{{ pendingComplexesCount }}</h2>
-          <span class="text-[10px] text-gray-400 block mt-2">A la espera de aprobación</span>
-        </div>
-        <div class="w-12 h-12 rounded-lg bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 flex items-center justify-center text-xl">
-          <i class="pi pi-clock"></i>
-        </div>
-      </div>
-
-      <div class="bg-[#151c2c] border border-gray-800 rounded-xl p-6 shadow-lg flex items-center justify-between">
-        <div>
-          <span class="text-xs text-gray-500 uppercase font-semibold">Facturación Global</span>
-          <h2 class="text-3xl font-extrabold text-red-400 mt-1">S/. {{ globalBilling }}</h2>
-          <span class="text-[10px] text-gray-400 block mt-2">Total de reservas activas</span>
-        </div>
-        <div class="w-12 h-12 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 flex items-center justify-center text-xl">
-          <i class="pi pi-chart-line"></i>
-        </div>
-      </div>
-    </div>
-
-    <div class="bg-[#151c2c] border border-gray-800 rounded-xl p-6 shadow-lg space-y-2">
-      <h3 class="font-bold text-gray-200 text-sm">Resumen de Controles del Administrador</h3>
-      <p class="text-xs text-gray-450 leading-relaxed">
-        Como Administrador, puedes habilitar complejos pendientes en la pestaña <strong class="text-red-400">Aprobar Complejos</strong>, y auditar/bloquear temporalmente cuentas en <strong class="text-red-400">Directorio de Usuarios</strong>.
-      </p>
-    </div>
-  </div>
-
-  <!-- SECTION: APPROVE COMPLEXES -->
-  <div *ngIf="activeSection === 'moderation'" class="max-w-7xl mx-auto px-4 mt-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-bold text-gray-200">Complejos Deportivos en Espera</h2>
-    </div>
-
-    <!-- Empty moderation list -->
-    <div *ngIf="pendingComplexesCount === 0" class="bg-[#151c2c] border border-gray-800 rounded-xl p-12 text-center">
-      <div class="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center text-gray-600 mx-auto mb-4">
-        <i class="pi pi-thumbs-up text-3xl"></i>
-      </div>
-      <h3 class="text-lg font-semibold text-gray-400 mb-1">¡Al día! Todo aprobado</h3>
-      <p class="text-sm text-gray-500 max-w-md mx-auto">No existen complejos deportivos pendientes de aprobación de marca en este momento.</p>
-    </div>
-
-    <!-- Table -->
-    <div *ngIf="pendingComplexesCount > 0" class="bg-[#151c2c] border border-gray-800 rounded-xl overflow-hidden shadow-xl">
-      <p-table [value]="allComplexes" [responsiveLayout]="'scroll'" class="w-full text-sm">
-        <ng-template pTemplate="header">
-          <tr class="bg-[#0b111e] border-b border-gray-800 text-gray-400">
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Nombre Complejo</th>
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Distrito</th>
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Dirección</th>
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Teléfono</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Estado</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Acción</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-c>
-          <tr *ngIf="c.status === 'pending'" class="border-b border-gray-800 hover:bg-[#1f283d]/30 transition-all animate-fade-in">
-            <td class="py-4 px-4 font-bold text-gray-200">{{ c.name }}</td>
-            <td class="py-4 px-4 text-gray-300">{{ c.district }}</td>
-            <td class="py-4 px-4 text-gray-300">{{ c.address }}</td>
-            <td class="py-4 px-4 text-gray-300">{{ c.phone }}</td>
-            <td class="py-4 px-4 text-center">
-              <span class="px-2.5 py-0.5 rounded text-xs font-bold border bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
-                Pendiente
+          <span class="px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1.5">Accesos Rápidos</span>
+          <div class="space-y-0.5">
+            <button
+              (click)="activeSection = 'moderation'"
+              class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all border-none outline-none cursor-pointer text-left"
+            >
+              <span class="flex items-center gap-2.5">
+                <i class="pi pi-check-circle text-[11px] text-amber-500"></i>
+                <span>Aprobar complejos</span>
               </span>
-            </td>
-            <td class="py-4 px-4 text-center">
+              <span *ngIf="pendingComplexesCount > 0" class="text-[10px] text-amber-600 font-bold">
+                {{ pendingComplexesCount }}
+              </span>
+            </button>
+            <button
+              (click)="activeSection = 'users'"
+              class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all border-none outline-none cursor-pointer text-left"
+            >
+              <i class="pi pi-user-edit text-[11px] text-slate-400"></i>
+              <span>Auditar cuentas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- System & Developer Section -->
+        <div>
+          <span class="px-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1.5">Herramientas</span>
+          <div class="space-y-0.5">
+            <a
+              href="http://localhost:8080/docs"
+              target="_blank"
+              class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-all no-underline"
+            >
+              <span class="flex items-center gap-2.5">
+                <i class="pi pi-code text-[11px] text-slate-400"></i>
+                <span>Swagger Docs API</span>
+              </span>
+              <i class="pi pi-external-link text-[9px] text-slate-400"></i>
+            </a>
+
+            <a
+              href="http://localhost:8080/actuator/health"
+              target="_blank"
+              class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-emerald-600 transition-all no-underline"
+            >
+              <span class="flex items-center gap-2.5">
+                <i class="pi pi-heart text-[11px] text-slate-400"></i>
+                <span>Healthcheck</span>
+              </span>
+              <i class="pi pi-external-link text-[9px] text-slate-400"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Admin Profile Card -->
+    <div class="p-3 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+          {{ (currentUser?.name || 'A').charAt(0).toUpperCase() }}
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="text-xs font-bold text-slate-900 truncate">{{ currentUser?.name || 'Administrador' }}</span>
+          <span class="text-[10px] text-slate-400 font-medium truncate">{{ currentUser?.email }}</span>
+        </div>
+      </div>
+      <button
+        (click)="logout()"
+        title="Cerrar sesión"
+        class="w-7 h-7 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center border-none bg-transparent cursor-pointer transition-all"
+      >
+        <i class="pi pi-power-off text-xs"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTENT CANVAS -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    
+    <!-- Top Bar (Search + Test Mode + Status) -->
+    <header class="bg-white border-b border-slate-200/80 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
+      
+      <!-- Search Input (Stripe style) -->
+      <div class="relative w-80">
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Buscar complejo, usuario, cancha..."
+          class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+        />
+        <button
+          *ngIf="searchQuery"
+          (click)="searchQuery = ''"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 border-none bg-transparent cursor-pointer p-0 text-xs"
+        >
+          ×
+        </button>
+      </div>
+
+      <!-- Right Mode Controls -->
+      <div class="flex items-center gap-4">
+        
+        <!-- Local Mode Badge (Stripe Test Mode Switch style) -->
+        <div class="flex items-center gap-2 bg-slate-100/80 border border-slate-200 px-3 py-1 rounded-full text-xs text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="font-medium text-[11px]">Modo Local Activo</span>
+          <span class="text-[10px] text-slate-400 font-mono">(:8080)</span>
+        </div>
+
+        <!-- Feedback & Refresh -->
+        <button
+          (click)="loadAdminData()"
+          title="Recargar datos"
+          class="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-all cursor-pointer font-medium"
+        >
+          <i [class.animate-spin]="isRefreshing" class="pi pi-refresh text-xs text-slate-500"></i>
+          <span>Actualizar</span>
+        </button>
+
+        <a
+          href="http://localhost:8080/docs"
+          target="_blank"
+          class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 no-underline font-medium"
+        >
+          <i class="pi pi-question-circle text-xs"></i>
+          <span>Ayuda</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Global Flash Notification Message -->
+    <div *ngIf="infoMessage" class="mx-8 mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-xs animate-fade-in">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-check-circle text-emerald-600"></i>
+        <span class="font-medium">{{ infoMessage }}</span>
+      </div>
+      <button (click)="infoMessage = ''" class="text-emerald-500 hover:text-emerald-700 border-none bg-transparent cursor-pointer text-sm">×</button>
+    </div>
+
+    <!-- Main View Canvas Padding -->
+    <main class="p-8 space-y-6 max-w-7xl w-full mx-auto">
+
+      <!-- ========================================================================= -->
+      <!-- PAGE HEADER & TABS BAR -->
+      <!-- ========================================================================= -->
+      <div class="space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Panel de Control y Operaciones</h1>
+            <p class="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+              Supervisa la actividad de reservas, audita facturación, aprueba locales deportivos y gestiona las cuentas de usuarios en tiempo real.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              (click)="loadAdminData()"
+              class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+            >
+              <i class="pi pi-comment text-slate-400 text-[11px]"></i>
+              <span>Dar feedback</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stripe-like Tabs Line -->
+        <div class="flex items-center justify-between border-b border-slate-200/90 pt-1">
+          <nav class="flex gap-6 text-xs font-semibold">
+            <button
+              (click)="activeSection = 'dashboard'"
+              [class]="activeSection === 'dashboard' ? 'text-indigo-600 border-b-2 border-indigo-600 font-bold pb-2.5 -mb-px' : 'text-slate-500 hover:text-slate-800 pb-2.5 border-b-2 border-transparent'"
+              class="bg-transparent border-t-0 border-l-0 border-r-0 cursor-pointer transition-all flex items-center gap-1.5"
+            >
+              <span>Resumen General</span>
+            </button>
+
+            <button
+              (click)="activeSection = 'moderation'"
+              [class]="activeSection === 'moderation' ? 'text-indigo-600 border-b-2 border-indigo-600 font-bold pb-2.5 -mb-px' : 'text-slate-500 hover:text-slate-800 pb-2.5 border-b-2 border-transparent'"
+              class="bg-transparent border-t-0 border-l-0 border-r-0 cursor-pointer transition-all flex items-center gap-1.5"
+            >
+              <span>Aprobar Complejos</span>
+              <span *ngIf="pendingComplexesCount > 0" class="px-1.5 py-0.2 bg-amber-500 text-white text-[9px] rounded-full font-bold">
+                {{ pendingComplexesCount }}
+              </span>
+            </button>
+
+            <button
+              (click)="activeSection = 'users'"
+              [class]="activeSection === 'users' ? 'text-indigo-600 border-b-2 border-indigo-600 font-bold pb-2.5 -mb-px' : 'text-slate-500 hover:text-slate-800 pb-2.5 border-b-2 border-transparent'"
+              class="bg-transparent border-t-0 border-l-0 border-r-0 cursor-pointer transition-all flex items-center gap-1.5"
+            >
+              <span>Directorio de Usuarios</span>
+              <span class="text-slate-400 text-[10px]">({{ totalRegisteredUsers }})</span>
+            </button>
+
+            <button
+              (click)="activeSection = 'complexes'"
+              [class]="activeSection === 'complexes' ? 'text-indigo-600 border-b-2 border-indigo-600 font-bold pb-2.5 -mb-px' : 'text-slate-500 hover:text-slate-800 pb-2.5 border-b-2 border-transparent'"
+              class="bg-transparent border-t-0 border-l-0 border-r-0 cursor-pointer transition-all flex items-center gap-1.5"
+            >
+              <span>Catálogo Complejos</span>
+            </button>
+
+            <button
+              (click)="activeSection = 'bookings'"
+              [class]="activeSection === 'bookings' ? 'text-indigo-600 border-b-2 border-indigo-600 font-bold pb-2.5 -mb-px' : 'text-slate-500 hover:text-slate-800 pb-2.5 border-b-2 border-transparent'"
+              class="bg-transparent border-t-0 border-l-0 border-r-0 cursor-pointer transition-all flex items-center gap-1.5"
+            >
+              <span>Historial de Reservas</span>
+            </button>
+          </nav>
+
+          <!-- Time Range Pill Selector (Identical to Stripe 3m, 6m, 1y, 2y) -->
+          <div class="hidden sm:flex items-center gap-3 pb-2">
+            <div class="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold text-slate-600 border border-slate-200/80">
               <button
+                (click)="setTimeRange('3m')"
+                [class]="activeTimeRange === '3m' ? 'bg-white text-slate-900 shadow-xs rounded-md' : 'text-slate-500 hover:text-slate-900'"
+                class="px-2 py-0.5 border-none outline-none cursor-pointer bg-transparent transition-all"
+              >3m</button>
+              <button
+                (click)="setTimeRange('6m')"
+                [class]="activeTimeRange === '6m' ? 'bg-white text-slate-900 shadow-xs rounded-md' : 'text-slate-500 hover:text-slate-900'"
+                class="px-2 py-0.5 border-none outline-none cursor-pointer bg-transparent transition-all"
+              >6m</button>
+              <button
+                (click)="setTimeRange('1y')"
+                [class]="activeTimeRange === '1y' ? 'bg-white text-slate-900 shadow-xs rounded-md' : 'text-slate-500 hover:text-slate-900'"
+                class="px-2 py-0.5 border-none outline-none cursor-pointer bg-transparent transition-all"
+              >1y</button>
+              <button
+                (click)="setTimeRange('all')"
+                [class]="activeTimeRange === 'all' ? 'bg-white text-slate-900 shadow-xs rounded-md' : 'text-slate-500 hover:text-slate-900'"
+                class="px-2 py-0.5 border-none outline-none cursor-pointer bg-transparent transition-all"
+              >Todo</button>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium">01 Ene 2026 – 26 Nov 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- KPI METRIC HORIZONTAL STATS ROW (Clean Stripe Cards) -->
+      <!-- ========================================================================= -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Metric 1: Facturación Global -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-all">
+          <div class="flex items-center justify-between text-slate-500 text-xs">
+            <span class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Facturación Confirmada</span>
+            <i class="pi pi-info-circle text-[11px] cursor-help" title="Monto total en Soles acumulado de reservas activas"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-xs font-bold text-slate-500">S/</span>
+            <span class="text-2xl font-black text-slate-900 tracking-tight">{{ globalBilling | number:'1.2-2' }}</span>
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>{{ totalBookingsCount }} reservas registradas</span>
+          </div>
+        </div>
+
+        <!-- Metric 2: Tasa de Aprobación -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-all">
+          <div class="flex items-center justify-between text-slate-500 text-xs">
+            <span class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Tasa de Aprobación</span>
+            <i class="pi pi-info-circle text-[11px] cursor-help" title="Porcentaje de complejos activos en catálogo público"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-2xl font-black text-slate-900 tracking-tight">{{ approvalRate }}%</span>
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span class="text-emerald-600 font-semibold">{{ approvedComplexesCount }} aprobados</span>
+            <span class="text-slate-300">•</span>
+            <span>{{ pendingComplexesCount }} pendientes</span>
+          </div>
+        </div>
+
+        <!-- Metric 3: Complejos Registrados -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-all">
+          <div class="flex items-center justify-between text-slate-500 text-xs">
+            <span class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Complejos Deportivos</span>
+            <i class="pi pi-info-circle text-[11px] cursor-help" title="Total de sedes deportivas registradas por dueños"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-2xl font-black text-slate-900 tracking-tight">{{ totalComplexesCount }}</span>
+            <span class="text-xs text-slate-500 font-medium">locales</span>
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <i class="pi pi-map-marker text-[10px] text-slate-400"></i>
+            <span>Lima y provincias</span>
+          </div>
+        </div>
+
+        <!-- Metric 4: Usuarios Registrados -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-all">
+          <div class="flex items-center justify-between text-slate-500 text-xs">
+            <span class="font-semibold text-[11px] uppercase tracking-wider text-slate-400">Usuarios Totales</span>
+            <i class="pi pi-info-circle text-[11px] cursor-help" title="Cuentas activas en la base de datos"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-2xl font-black text-slate-900 tracking-tight">{{ totalRegisteredUsers }}</span>
+            <span class="text-xs text-slate-500 font-medium">cuentas</span>
+          </div>
+          <div class="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <i class="pi pi-shield text-[10px] text-indigo-500"></i>
+            <span>Clientes, Dueños y Admins</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 1: DASHBOARD OVERVIEW (Chart + Right Widgets matching image) -->
+      <!-- ========================================================================= -->
+      <div *ngIf="activeSection === 'dashboard'" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        
+        <!-- LEFT 2 COLUMNS: BAR CHART & BREAKDOWN -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <!-- Stripe-style Recovery Breakdown Chart Card -->
+          <div class="bg-white border border-slate-200/80 rounded-xl p-6 shadow-2xs space-y-5">
+            
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Desglose de Reservas & Ocupación</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Evolución de horas reservadas y confirmadas en la plataforma</p>
+              </div>
+              <button
+                (click)="activeSection = 'bookings'"
+                class="px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-100 transition-all flex items-center gap-1"
+              >
+                <i class="pi pi-sliders-h text-[10px]"></i>
+                <span>Explorar</span>
+              </button>
+            </div>
+
+            <!-- Chart Legends -->
+            <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 font-medium pt-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-800"></span>
+                <span>Confirmadas</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-400"></span>
+                <span>Pendientes</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-200"></span>
+                <span>Canceladas</span>
+              </div>
+              <div class="flex items-center gap-1.5 ml-auto text-slate-400 text-[10px]">
+                <span class="w-3 h-0.5 bg-slate-300 inline-block"></span>
+                <span>Tasa de Ocupación Promedio</span>
+              </div>
+            </div>
+
+            <!-- SVG Bar Chart Visualization (Styled precisely like the Stripe graph in image) -->
+            <div class="relative pt-4 pb-2">
+              
+              <!-- Subtle Background horizontal grid lines -->
+              <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6">
+                <div class="border-b border-slate-100 w-full h-0"></div>
+                <div class="border-b border-slate-100 w-full h-0"></div>
+                <div class="border-b border-slate-100 w-full h-0"></div>
+                <div class="border-b border-slate-200 w-full h-0"></div>
+              </div>
+
+              <!-- 12-Month Bar Container -->
+              <div class="relative h-56 flex items-end justify-between gap-1.5 sm:gap-2 px-2 z-10">
+                <div *ngFor="let item of chartData" class="flex-1 flex flex-col items-center h-full justify-end group">
+                  
+                  <!-- Tooltip on hover -->
+                  <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-4 bg-slate-900 text-white text-[10px] py-1 px-2 rounded pointer-events-none font-semibold z-30 shadow-md">
+                    {{ item.month }}: S/ {{ item.totalVolume }}
+                  </div>
+
+                  <!-- Stacked Bar Column -->
+                  <div class="w-full max-w-[28px] rounded-t-sm overflow-hidden flex flex-col justify-end transition-all group-hover:brightness-95 cursor-pointer" [style.height.%]="item.confirmedPct">
+                    <!-- Top stack (Pending) -->
+                    <div class="w-full bg-slate-400/90" [style.height.%]="item.pendingPct"></div>
+                    <!-- Bottom stack (Confirmed) -->
+                    <div class="w-full bg-slate-800 flex-1"></div>
+                  </div>
+
+                  <!-- Month Label below bar -->
+                  <span class="text-[10px] text-slate-400 font-medium mt-2">{{ item.month }}</span>
+                </div>
+
+                <!-- Overlay Trend Line (SVG matching the white dotted curve in the Stripe image) -->
+                <svg class="absolute inset-0 w-full h-48 pointer-events-none z-20" preserveAspectRatio="none" viewBox="0 0 100 100">
+                  <path
+                    d="M 4 80 Q 25 70, 50 55 T 96 40"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="1.8"
+                    stroke-dasharray="2,2"
+                    opacity="0.9"
+                  />
+                  <!-- Dots on line -->
+                  <circle cx="28" cy="68" r="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" />
+                  <circle cx="50" cy="55" r="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" />
+                  <circle cx="75" cy="46" r="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8" />
+                  <circle cx="94" cy="41" r="2" fill="#ffffff" stroke="#475569" stroke-width="1" />
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- Footer indicator -->
+            <div class="pt-2 text-[10px] text-slate-400 flex items-center justify-between border-t border-slate-100">
+              <span>Actualizado recientemente</span>
+              <span class="font-medium text-slate-500">Año fiscal 2026</span>
+            </div>
+
+          </div>
+
+          <!-- Bottom Sub-Section: Sports Volume Breakdown (Matching "Recovered volume by method" in image) -->
+          <div class="bg-white border border-slate-200/80 rounded-xl p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Demanda por Disciplina Deportiva</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">Distribución de reservas según tipo de cancha en el sistema</p>
+              </div>
+              <button (click)="activeSection = 'complexes'" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-semibold border-none bg-transparent cursor-pointer">
+                Ver canchas
+              </button>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Fútbol / Futsal
+                  </span>
+                  <span class="font-bold text-slate-900">58% <span class="text-slate-400 font-normal text-[10px]">(S/ 1,850)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="bg-indigo-600 h-full rounded-full" style="width: 58%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span> Pádel / Tenis
+                  </span>
+                  <span class="font-bold text-slate-900">26% <span class="text-slate-400 font-normal text-[10px]">(S/ 840)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="bg-sky-500 h-full rounded-full" style="width: 26%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Vóley / Básquet
+                  </span>
+                  <span class="font-bold text-slate-900">16% <span class="text-slate-400 font-normal text-[10px]">(S/ 510)</span></span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="bg-emerald-500 h-full rounded-full" style="width: 16%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: CHECKLIST, PENDING MODERATION & RESOURCES (Matching image sidecards) -->
+        <div class="space-y-6">
+
+          <!-- Card 1: Platform Optimization Checklist (Matches "Optimise your revenue recovery") -->
+          <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs space-y-4">
+            <h4 class="text-xs font-bold text-slate-900 tracking-tight">Estado de Operaciones</h4>
+            
+            <div class="space-y-3">
+              <!-- Item 1 -->
+              <div class="flex items-start gap-2.5">
+                <div class="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[9px] mt-0.5 flex-shrink-0">
+                  <i class="pi pi-check"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-slate-800">Base de Datos Local Conectada</span>
+                  <span class="text-[10px] text-slate-400">MySQL 8.0 en puerto 3306</span>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="flex items-start gap-2.5">
+                <div class="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[9px] mt-0.5 flex-shrink-0">
+                  <i class="pi pi-check"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-slate-800">Servidor API Spring Boot</span>
+                  <span class="text-[10px] text-slate-400">Operativo en puerto 8080</span>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="flex items-start gap-2.5">
+                <div [class]="pendingComplexesCount === 0 ? 'bg-indigo-600 text-white' : 'border border-amber-500 text-amber-600 bg-amber-50'" class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] mt-0.5 flex-shrink-0 font-bold">
+                  {{ pendingComplexesCount === 0 ? '✓' : '!' }}
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold text-slate-800">Revisión de Locales</span>
+                  <span class="text-[10px] text-slate-400">
+                    {{ pendingComplexesCount > 0 ? pendingComplexesCount + ' pendientes de aprobación' : 'Todo al día y verificado' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Moderation Quick Card (Matches "Top customers in recovery" in image) -->
+          <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
+                <span>Locales en Espera</span>
+                <i class="pi pi-info-circle text-[10px] text-slate-400" title="Complejos registrados por dueños pendientes de validación"></i>
+              </h4>
+              <span *ngIf="pendingComplexesCount > 0" class="px-2 py-0.5 bg-amber-100 text-amber-700 font-bold rounded text-[10px]">
+                {{ pendingComplexesCount }} pendientes
+              </span>
+            </div>
+
+            <!-- Empty State if all approved -->
+            <div *ngIf="pendingComplexesCount === 0" class="p-4 rounded-lg bg-slate-50 border border-slate-200/60 text-center space-y-1">
+              <i class="pi pi-check-circle text-emerald-500 text-lg"></i>
+              <p class="text-xs font-semibold text-slate-700">Sin complejos pendientes</p>
+              <p class="text-[10px] text-slate-400">Todos los locales registrados han sido verificados e incorporados al catálogo.</p>
+            </div>
+
+            <!-- List of pending complexes -->
+            <div *ngIf="pendingComplexesCount > 0" class="space-y-2.5">
+              <div *ngFor="let c of pendingComplexes" class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                <div class="min-w-0 pr-2">
+                  <h5 class="text-xs font-bold text-slate-900 truncate">{{ c.name }}</h5>
+                  <p class="text-[10px] text-slate-500 truncate">{{ c.district }} • {{ c.phone }}</p>
+                </div>
+                <button
+                  (click)="approveComplex(c.id)"
+                  class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] border-none cursor-pointer transition-all shadow-xs flex-shrink-0"
+                >
+                  Aprobar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Resources (Matches "Resources" in Stripe image) -->
+          <div class="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs space-y-3">
+            <h4 class="text-xs font-bold text-slate-900 tracking-tight">Recursos del Sistema</h4>
+            
+            <div class="space-y-2 text-xs">
+              <a href="http://localhost:8080/docs" target="_blank" class="block font-medium text-indigo-600 hover:text-indigo-800 no-underline text-xs">
+                Documentación Swagger API <span class="text-[10px]">›</span>
+              </a>
+              <p class="text-[11px] text-slate-500 leading-normal">
+                Prueba interactiva de endpoints REST, esquemas de JSON y respuestas del backend.
+              </p>
+
+              <div class="pt-2 border-t border-slate-100">
+                <a href="http://localhost:8080/actuator/health" target="_blank" class="block font-medium text-indigo-600 hover:text-indigo-800 no-underline text-xs">
+                  Estado de Servidores (Health) <span class="text-[10px]">›</span>
+                </a>
+                <p class="text-[11px] text-slate-500 leading-normal mt-0.5">
+                  Monitoreo de disponibilidad del pool de conexiones Hikari y base de datos local.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 2: MODERATION TAB (Approve Complexes) -->
+      <!-- ========================================================================= -->
+      <div *ngIf="activeSection === 'moderation'" class="space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Moderación y Aprobación de Locales</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Revisa la información de los complejos deportivos registrados por los dueños antes de publicarlos.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            {{ pendingComplexesCount }} pendientes de {{ totalComplexesCount }} totales
+          </span>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
+          <p-table [value]="filteredComplexes" [responsiveLayout]="'scroll'" class="w-full text-xs">
+            <ng-template pTemplate="header">
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider font-semibold">
+                <th scope="col" class="py-3 px-4 text-left">Complejo Deportivo</th>
+                <th scope="col" class="py-3 px-4 text-left">Distrito / Ubicación</th>
+                <th scope="col" class="py-3 px-4 text-left">Dirección</th>
+                <th scope="col" class="py-3 px-4 text-left">Teléfono</th>
+                <th scope="col" class="py-3 px-4 text-center">Estado</th>
+                <th scope="col" class="py-3 px-4 text-center">Acción</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-c>
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-all">
+                <td class="py-3.5 px-4 font-bold text-slate-900 flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs flex-shrink-0 overflow-hidden border border-slate-200">
+                    <img *ngIf="c.image" [src]="c.image" alt="" class="w-full h-full object-cover" />
+                    <i *ngIf="!c.image" class="pi pi-building"></i>
+                  </div>
+                  <span>{{ c.name }}</span>
+                </td>
+                <td class="py-3.5 px-4 text-slate-600 font-medium">{{ c.district }}</td>
+                <td class="py-3.5 px-4 text-slate-500">{{ c.address }}</td>
+                <td class="py-3.5 px-4 text-slate-600 font-mono text-[11px]">{{ c.phone }}</td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    [class]="c.status === 'approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'"
+                    class="px-2 py-0.5 rounded text-[10px] font-bold border"
+                  >
+                    {{ c.status === 'approved' ? 'Aprobado' : 'Pendiente' }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <button
+                    *ngIf="c.status === 'pending'"
+                    (click)="approveComplex(c.id)"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs border-none cursor-pointer transition-all shadow-xs"
+                  >
+                    Aprobar Local
+                  </button>
+                  <span *ngIf="c.status === 'approved'" class="text-[11px] text-emerald-600 font-semibold flex items-center justify-center gap-1">
+                    <i class="pi pi-check text-[10px]"></i> Verificado
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 3: USERS DIRECTORY TAB -->
+      <!-- ========================================================================= -->
+      <div *ngIf="activeSection === 'users'" class="space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Directorio General de Usuarios</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Administra las cuentas de clientes, dueños y roles administrativos en el sistema.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            {{ filteredUsers.length }} usuarios registrados
+          </span>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
+          <p-table [value]="filteredUsers" [responsiveLayout]="'scroll'" class="w-full text-xs">
+            <ng-template pTemplate="header">
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider font-semibold">
+                <th scope="col" class="py-3 px-4 text-left">Usuario</th>
+                <th scope="col" class="py-3 px-4 text-left">Correo Electrónico</th>
+                <th scope="col" class="py-3 px-4 text-center">Rol</th>
+                <th scope="col" class="py-3 px-4 text-center">Plan</th>
+                <th scope="col" class="py-3 px-4 text-center">Estado</th>
+                <th scope="col" class="py-3 px-4 text-center">Acción</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-u>
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-all">
+                <td class="py-3.5 px-4 font-bold text-slate-900 flex items-center gap-2.5">
+                  <div class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-slate-200">
+                    {{ (u.name || 'U').charAt(0).toUpperCase() }}
+                  </div>
+                  <span>{{ u.name }}</span>
+                </td>
+                <td class="py-3.5 px-4 text-slate-600 font-mono text-[11px]">{{ u.email }}</td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    [class]="
+                      u.role === 'admin' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                      u.role === 'owner' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+                      'bg-sky-50 text-sky-700 border-sky-200'
+                    "
+                    class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border"
+                  >
+                    {{ u.role === 'admin' ? 'Admin' : u.role === 'owner' ? 'Dueño' : 'Cliente' }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    *ngIf="u.role === 'owner'"
+                    [class]="u.subscription === 'pro' ? 'text-purple-700 bg-purple-50 border-purple-200 font-extrabold' : 'text-slate-500 bg-slate-50 border-slate-200'"
+                    class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border"
+                  >
+                    {{ u.subscription }}
+                  </span>
+                  <span *ngIf="u.role !== 'owner'" class="text-slate-300">-</span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    [class]="u.blocked ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                    class="px-2.5 py-0.5 rounded text-[10px] font-bold border"
+                  >
+                    {{ u.blocked ? 'Bloqueado' : 'Activo' }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <button
+                    *ngIf="u.role !== 'admin'"
+                    (click)="toggleBlock(u.id)"
+                    [class]="u.blocked ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'"
+                    class="px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-all cursor-pointer"
+                  >
+                    {{ u.blocked ? 'Desbloquear' : 'Bloquear' }}
+                  </button>
+                  <span *ngIf="u.role === 'admin'" class="text-[11px] text-slate-400 font-medium">Principal</span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 4: COMPLEXES CATALOG TAB -->
+      <!-- ========================================================================= -->
+      <div *ngIf="activeSection === 'complexes'" class="space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Catálogo General de Complejos</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Relación completa de todos los locales dados de alta en la plataforma.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            {{ allComplexes.length }} locales
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div *ngFor="let c of filteredComplexes" class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs space-y-3">
+            <div class="h-36 rounded-lg overflow-hidden bg-slate-100 relative">
+              <img *ngIf="c.image" [src]="c.image" alt="{{ c.name }}" class="w-full h-full object-cover" />
+              <div *ngIf="!c.image" class="w-full h-full flex items-center justify-center text-slate-400">
+                <i class="pi pi-image text-3xl"></i>
+              </div>
+              <span
+                [class]="c.status === 'approved' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'"
+                class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[10px] font-bold shadow-xs uppercase"
+              >
+                {{ c.status === 'approved' ? 'Activo' : 'Pendiente' }}
+              </span>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">{{ c.name }}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">{{ c.district }} • {{ c.address }}</p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span class="flex items-center gap-1 font-mono text-[11px]">
+                <i class="pi pi-phone text-[10px] text-slate-400"></i> {{ c.phone }}
+              </span>
+              <button
+                *ngIf="c.status === 'pending'"
                 (click)="approveComplex(c.id)"
-                class="px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-bold transition-all cursor-pointer shadow-md"
+                class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-[10px] border-none cursor-pointer"
               >
                 Aprobar
               </button>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 5: BOOKINGS HISTORY TAB -->
+      <!-- ========================================================================= -->
+      <div *ngIf="activeSection === 'bookings'" class="space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Historial Global de Reservas</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Auditoría centralizada de reservas efectuadas por clientes en todos los locales.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            {{ allBookings.length }} reservas
+          </span>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
+          <p-table [value]="filteredBookings" [responsiveLayout]="'scroll'" class="w-full text-xs">
+            <ng-template pTemplate="header">
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider font-semibold">
+                <th scope="col" class="py-3 px-4 text-left">Cliente</th>
+                <th scope="col" class="py-3 px-4 text-left">Complejo</th>
+                <th scope="col" class="py-3 px-4 text-left">Deporte / Cancha</th>
+                <th scope="col" class="py-3 px-4 text-left">Fecha & Hora</th>
+                <th scope="col" class="py-3 px-4 text-right">Precio</th>
+                <th scope="col" class="py-3 px-4 text-center">Estado</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-b>
+              <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-all">
+                <td class="py-3.5 px-4 font-bold text-slate-900">
+                  <div>{{ b.clientName }}</div>
+                  <div class="text-[10px] font-normal text-slate-400 font-mono">{{ b.clientEmail }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-slate-700 font-medium">{{ b.complexName }}</td>
+                <td class="py-3.5 px-4 text-slate-600">
+                  <span class="font-medium text-slate-900">{{ b.sport }}</span>
+                  <span *ngIf="b.pitchName" class="text-slate-400 text-[10px] block">{{ b.pitchName }}</span>
+                </td>
+                <td class="py-3.5 px-4 text-slate-600 font-mono text-[11px]">
+                  <div>{{ b.date }}</div>
+                  <div class="text-[10px] text-slate-400">{{ b.timeSlot }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-right font-bold text-slate-900">S/ {{ b.price | number:'1.2-2' }}</td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    [class]="
+                      b.status === 'reserved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                      'bg-red-50 text-red-700 border-red-200'
+                    "
+                    class="px-2.5 py-0.5 rounded text-[10px] font-bold border"
+                  >
+                    {{ b.status === 'reserved' ? 'Confirmada' : 'Cancelada' }}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+
+          <div *ngIf="allBookings.length === 0" class="p-8 text-center text-slate-400 text-xs">
+            No se registran reservas en el sistema por el momento.
+          </div>
+        </div>
+      </div>
+
+    </main>
+
   </div>
 
-  <!-- SECTION: USERS DIRECTORY -->
-  <div *ngIf="activeSection === 'users'" class="max-w-7xl mx-auto px-4 mt-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-bold text-gray-200">Directorio General de Cuentas</h2>
-    </div>
-
-    <!-- Users Table -->
-    <div class="bg-[#151c2c] border border-gray-800 rounded-xl overflow-hidden shadow-xl">
-      <p-table [value]="allUsers" [responsiveLayout]="'scroll'" class="w-full text-sm">
-        <ng-template pTemplate="header">
-          <tr class="bg-[#0b111e] border-b border-gray-800 text-gray-400">
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Nombre</th>
-            <th class="py-3.5 px-4 text-left font-bold uppercase tracking-wider text-xs">Correo Electrónico</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Rol</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Suscripción</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Estado</th>
-            <th class="py-3.5 px-4 text-center font-bold uppercase tracking-wider text-xs">Acción</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-u>
-          <tr class="border-b border-gray-800 hover:bg-[#1f283d]/30 transition-all">
-            <td class="py-4 px-4 font-semibold text-gray-200">{{ u.name }}</td>
-            <td class="py-4 px-4 text-gray-300">{{ u.email }}</td>
-            <td class="py-4 px-4 text-center">
-              <span
-                [class]="
-                  u.role === 'admin' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                  u.role === 'owner' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                  'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                "
-                class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border"
-              >
-                {{ u.role === 'admin' ? 'Admin' : u.role === 'owner' ? 'Dueño' : 'Cliente' }}
-              </span>
-            </td>
-            <td class="py-4 px-4 text-center">
-              <span *ngIf="u.role === 'owner'"
-                [class]="u.subscription === 'pro' ? 'text-purple-400 bg-purple-500/10 border-purple-500/20' : 'text-gray-400 bg-gray-700/10 border-gray-750'"
-                class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border"
-              >
-                {{ u.subscription }}
-              </span>
-              <span *ngIf="u.role !== 'owner'" class="text-gray-500">-</span>
-            </td>
-            <td class="py-4 px-4 text-center">
-              <span
-                [class]="u.blocked ? 'bg-red-500/15 text-red-400 border-red-500/20' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20'"
-                class="px-2.5 py-0.5 rounded text-xs font-bold border"
-              >
-                {{ u.blocked ? 'Bloqueado' : 'Activo' }}
-              </span>
-            </td>
-            <td class="py-4 px-4 text-center">
-              <button
-                *ngIf="u.role !== 'admin'"
-                (click)="toggleBlock(u.id)"
-                [class]="u.blocked ? 'bg-emerald-600/10 hover:bg-emerald-600/20 border-emerald-500/20 text-emerald-400' : 'bg-red-600/10 hover:bg-red-600/20 border-red-500/20 text-red-400'"
-                class="px-2.5 py-1.5 rounded border text-xs font-bold transition-all cursor-pointer"
-              >
-                {{ u.blocked ? 'Desbloquear' : 'Bloquear' }}
-              </button>
-              <span *ngIf="u.role === 'admin'" class="text-xs text-gray-500 font-semibold">-</span>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  </div>
 </div>

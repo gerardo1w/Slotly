@@ -63,7 +63,7 @@ export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<any>, next: 
       }
     } else if (grantType === 'refresh_token') {
       const rfToken = bodyParams.get('refresh_token') || '';
-      const userId = rfToken.replace('refresh-token-for-', '');
+      const userId = rfToken.replaceAll('refresh-token-for-', '');
       
       let matchedUser: User | null = null;
       mockService.getUsers().subscribe(users => {
